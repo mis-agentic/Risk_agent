@@ -1,32 +1,47 @@
-# 給 ERP 與 Optimization 的 v2 串接摘要
+# 給組員的交接
 
-只讀取其他組員程式；目前沒有修改 Erp_agent，也沒有在空的 Optimization_agent 建立假實作。
+目前以 JSON 檔交換即可；**不要求 MySQL、ERP 伺服器或 MCP**。只修改 Risk_agent，其他 repo 不動。
+Risk 的 ai／offline 共用 3.0 格式、本地 SQLite 記憶、硬檢及送測。
 
-## ERP → 整合層 → Risk
+## Risk 第一階段輸出
 
-把完整 ExposureReport 放進 erp_report。金額維持四位小數字串，保留 run_id、status、validation_status、generated_at、as_of_date、existing_hedges_included、來源與品質。
-每個 Risk 案件一個法人，完整報表窗口，USD/EUR/JPY，TWD本位幣。不把 period 猜成精確到期日。
-既有合約另由完整交易庫提供；UNKNOWN不得當成零。Kyriba現金不會自動扣入本版AR/AP曝險。
+publish-rules 產生 READY 的 policy_package，包含公式、參數、ERP 欄位需求、提案格式與外規來源。
+AI 自行閱讀官方原文整理；offline 讀預整理規範，或沿用已編譯的 AI 規範。
+Risk 不在這個階段額外接一份 ERP 輸入。Optimization 保存 policy_bundle_id 與雜湊，之後原樣帶回。
 
-## Risk 第一步 → Optimization
+## Optimization 要做什麼
 
-取得 PREPARED 的 tw_phase1_output；使用 constraints 與 optimization_inputs 建模。
-至少處理每桶避險90%、各幣別剩餘35/25/15%、全部剩餘40%、銀行60%、單筆本金30%、情境／商品損失與費用預算。
-全部規則都是 hard constraint，若無可行解回報衝突，不得自行放寬。必要時用求解器IIS診斷。
-quote價格是 TWD／外幣；完整遠期價格不是點數。負淨額買入外幣，正淨額賣出。
+1. 讀 READY 規範包，依模板取單法人完整六個月資料，不篩掉幣別。
+2. ERP 原生 ExposureReport 維持 1.0.0；連同原 request、idempotency_key 放入 erp_context，即使目前只用檔案。
+3. 取得帶來源與時間的市場報價，以及已確認完整的既有合約庫存。
+4. 用現有 ERP 欄位計算 D_c、D0 與動態限制，套入全部 hard constraints；無可行解回 INFEASIBLE，不自行調高上限。
+5. 一次回 v3_review_request：識別、ERP、市場、庫存、新增 legs、治理證據與 context_hash。
+6. REJECT 依 required_action 修改，固定上下文最多三次升版；通過由 Risk 直接輸出並送測。
 
-## Optimization → Risk 第二步
+動態式為 R_c ≤ (0.50 − 0.20 × D_c / D0) × D_c。
+D_c = 該幣別各月淨曝險絕對值換算 TWD 後加總；D0 是所有幣別總額；R_c 是避險後剩餘曝險。
+D0 與 D_c 是求解前已知資料，等價線性式為 D0 × R_c ≤ 0.50 × D0 × D_c − 0.20 × D_c²。
+80% 上限包括既有與新增合約；D0=0 走 NO_ACTION。完整變數及理由見 internal-policy-guide.md。
 
-依 tw_phase2_input 傳回相同 case_id／bundle／context_hash／market_snapshot_id、提案ID與version、新增legs及governance_evidence。
-不接受自行聲稱 is_compliant，也不接受沒有核准的銀行或選擇權。
-REVISE可升版重算；NEEDS_DATA重建案件；HUMAN_REVIEW暫停。重算最多3次。
+## 本地輸入與跨模式測試
 
-## 正式方案檔案輸出
+預設 RISK_ERP_SOURCE=input，Risk 釘選匯入資料並驗格式、範圍、時效、計算及前後一致性。
+不回查 ERP，因此輸出 LOCAL_INPUT_SNAPSHOT、request_scope_verified=false；只授權測試。
+真實性仍由上游負責，無法以雜湊證明原始帳務完整。
 
-只有APPROVE的review_id可交給 Risk 的 export_file 或 CLI export。輸出就是Risk固定的export_payload，不能審查後換本金、銀行、價格或版本。
-匯出入口重新驗證期限、政策與雜湊；禁止舊審查、過期許可及覆寫舊檔。
-Opt 若自行繞過入口寫檔，風控無法阻止，組員整合時需把該入口設為唯一輸出路徑。
+AI 產生的包可直接用 offline 審查，不重花研究 token；反向也可用 AI 審查預整理包。
+兩階段須用同一份 Risk 本地資料庫。範例識別不能直接搬來用，需換成當次發布包。
+scripts/build_v3_examples.py --policy-package ... 可建立當前時間的合成送審範例；這不是求解器輸出。
 
-此版只准模擬方案JSON，不准銀行API下單。若所謂正式匯出是「銀行可執行委託」，目前會拒絕 BANK_ORDER，須先補逐筆到期日、法遵／核准／權限／額度及執行系統後另開契約。
+## Risk 直接交測試端
 
-完整範例在 examples/tw，Schema交付時需一併提供全部tw_*.json共用依賴。
+測試端尚無 Risk 接收 API。Risk 的 test_delivery 在 mas 工作目錄收集既有 ERP 契約測試與 Risk-owned integration/mas_e2e，
+經 RISK_APPROVED_MANIFEST 傳核准包；接收讀取器驗來源、雜湊並獨立重算。
+產物、暫存及報告只留在 Risk，不修改 mas 的程式或快照。
+部分 ERP 漂移檢查可能因目錄命名而 skip；Risk 交接必須實際執行及回傳本次證據，不能只看 exit 0。
+這不是銀行交易執行，execution_allowed=false。
+
+## 保留接口
+
+MySQL URL、ERP REST／MCP、Risk MCP 的 .env 入口保留且預設不用。
+有服務後才能明確切換及做真實連線驗證。標準 A2A 目前未實作，JSON 檔交換不冒稱 A2A。

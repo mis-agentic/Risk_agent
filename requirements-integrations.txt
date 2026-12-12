@@ -1,0 +1,4 @@
+# Optional future MySQL / MCP integrations. Not needed to run local AI or zero-token mode.
+-r requirements-agent.txt
+mcp>=2.3,<3
+pymysql[rsa]>=1.1,<2

@@ -1,0 +1,261 @@
+{
+  "$defs": {
+    "Assertion": {
+      "additionalProperties": false,
+      "description": "把AI閱讀結果轉成有限種類的硬檢工具；無法表示時必須UNSUPPORTED。",
+      "properties": {
+        "kind": {
+          "enum": [
+            "EVIDENCE_PRESENT",
+            "DISTINCT_ROLES",
+            "RISK_INDEPENDENCE",
+            "MIN_HEDGING_REVIEWS",
+            "LIMITS_DEFINED",
+            "UNSUPPORTED"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "threshold": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Threshold"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "fields",
+        "threshold",
+        "explanation"
+      ],
+      "title": "Assertion",
+      "type": "object"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "description": "每個引用必須指向本輪實際讀過的文件及存在的原文片段。",
+      "properties": {
+        "document_id": {
+          "title": "Document Id",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 1800,
+          "minLength": 8,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_id",
+        "quote"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "Condition": {
+      "additionalProperties": false,
+      "description": "適用性只讀已知公司／商品事實，不接受模型自行提供公司事實。",
+      "properties": {
+        "field": {
+          "enum": [
+            "jurisdiction",
+            "is_public_company",
+            "is_financial_institution",
+            "product",
+            "purpose"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "equals": {
+          "title": "Equals",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "equals"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "LegalRule": {
+      "additionalProperties": false,
+      "description": "AI提取的一條外規，保留適用條件、來源、限制與待人工問題。",
+      "properties": {
+        "rule_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "article": {
+          "title": "Article",
+          "type": "string"
+        },
+        "disposition": {
+          "enum": [
+            "APPLIES",
+            "DEFERRED",
+            "NOT_APPLICABLE",
+            "UNKNOWN"
+          ],
+          "title": "Disposition",
+          "type": "string"
+        },
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/Condition"
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Citations",
+          "type": "array"
+        },
+        "assertions": {
+          "items": {
+            "$ref": "#/$defs/Assertion"
+          },
+          "title": "Assertions",
+          "type": "array"
+        },
+        "required_evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Evidence",
+          "type": "array"
+        },
+        "limitations": {
+          "title": "Limitations",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "title",
+        "article",
+        "disposition",
+        "conditions",
+        "reason",
+        "citations",
+        "assertions",
+        "required_evidence",
+        "limitations"
+      ],
+      "title": "LegalRule",
+      "type": "object"
+    },
+    "TopicAssessment": {
+      "additionalProperties": false,
+      "description": "每個研究範圍都要說明處理結果，不能以沒有搜尋結果當作沒有義務。",
+      "properties": {
+        "topic": {
+          "enum": [
+            "DERIVATIVES_GOVERNANCE",
+            "FX_SETTLEMENT",
+            "TAX_ACCOUNTING"
+          ],
+          "title": "Topic",
+          "type": "string"
+        },
+        "disposition": {
+          "enum": [
+            "COVERED",
+            "DEFERRED",
+            "NEEDS_REVIEW"
+          ],
+          "title": "Disposition",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "document_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Document Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "topic",
+        "disposition",
+        "reason",
+        "document_ids"
+      ],
+      "title": "TopicAssessment",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "完成研究前須處理全部指定議題；有未知／未支援項目不會發布READY。",
+  "properties": {
+    "topics": {
+      "items": {
+        "$ref": "#/$defs/TopicAssessment"
+      },
+      "title": "Topics",
+      "type": "array"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/LegalRule"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Rules",
+      "type": "array"
+    },
+    "unresolved_questions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unresolved Questions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "topics",
+    "rules",
+    "unresolved_questions"
+  ],
+  "title": "PolicyResearch",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://risk-agent.local/schemas/agent_research.json"
+}

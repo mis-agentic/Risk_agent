@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://risk-agent.local/schemas/v3_test_receipt.json",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": "3.0"
+    },
+    "review_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "status": {
+      "enum": [
+        "PASSED",
+        "FAILED"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "manifest_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "approved_payload_sha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "collected": {
+      "type": "integer"
+    },
+    "executed": {
+      "type": "integer"
+    },
+    "skipped": {
+      "type": "integer"
+    },
+    "handoff_received": {
+      "type": "boolean"
+    },
+    "evidence_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "report_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "execution_allowed": {
+      "const": false
+    }
+  },
+  "required": [
+    "contract_version",
+    "review_id",
+    "status",
+    "reason",
+    "manifest_path",
+    "approved_payload_sha256",
+    "started_at",
+    "finished_at",
+    "exit_code",
+    "collected",
+    "executed",
+    "skipped",
+    "handoff_received",
+    "evidence_path",
+    "report_path",
+    "execution_allowed"
+  ],
+  "additionalProperties": false
+}

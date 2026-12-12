@@ -1,0 +1,2 @@
+# 原始法規快照以SHA-256核對，禁止Git換行轉換改變bytes。
+data/regulatory_sources/*.raw -text

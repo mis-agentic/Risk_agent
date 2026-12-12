@@ -1,0 +1,72 @@
+{
+  "request": {
+    "entity_ids": [
+      "TW01"
+    ],
+    "as_of_date": "2026-12-12",
+    "horizon_months": 6,
+    "currencies": null,
+    "include_overdue_summary": true,
+    "scenario": "fixture_only"
+  },
+  "idempotency_key": "v3-demo-erp-full",
+  "report": {
+    "schema_version": "1.0.0",
+    "run_id": "7d9a9ec8-5961-44c7-9891-396b3837d7b5",
+    "status": "COMPLETED",
+    "validation_status": "PASSED",
+    "as_of_date": "2026-12-12",
+    "generated_at": "2026-12-12T02:00:00Z",
+    "horizon_months": 6,
+    "existing_hedges_included": false,
+    "exposures": [
+      {
+        "entity_id": "TW01",
+        "functional_currency": "TWD",
+        "currency": "USD",
+        "period": "2027-01",
+        "ar_open": "1200000.0000",
+        "ap_open": "800000.0000",
+        "net_exposure": "400000.0000",
+        "direction": "NET_INFLOW",
+        "source_ar_count": 8,
+        "source_ap_count": 8
+      },
+      {
+        "entity_id": "TW01",
+        "functional_currency": "TWD",
+        "currency": "EUR",
+        "period": "2027-01",
+        "ar_open": "100000.0000",
+        "ap_open": "300000.0000",
+        "net_exposure": "-200000.0000",
+        "direction": "NET_OUTFLOW",
+        "source_ar_count": 8,
+        "source_ap_count": 8
+      },
+      {
+        "entity_id": "TW01",
+        "functional_currency": "TWD",
+        "currency": "JPY",
+        "period": "2027-01",
+        "ar_open": "9000000.0000",
+        "ap_open": "4000000.0000",
+        "net_exposure": "5000000.0000",
+        "direction": "NET_INFLOW",
+        "source_ar_count": 8,
+        "source_ap_count": 8
+      }
+    ],
+    "overdue_summary": [],
+    "data_quality_issues": [],
+    "provenance": {
+      "source_system": "PINNED_SYNTHETIC_RISK_V3_NOT_LIVE_ERP",
+      "data_version": "risk-v3-fixture-1",
+      "input_hash": "sha256:279df6f412af58cfe97a23b1dc5dfb8fe882d201c94c517ea832e4cedb2a210a",
+      "source_entity_count": 1,
+      "source_ar_count": 24,
+      "source_ap_count": 24,
+      "source_allocation_count": 0
+    }
+  }
+}

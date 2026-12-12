@@ -1,0 +1,594 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://risk-agent.local/schemas/v3_review_request.json",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": "3.0"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+    },
+    "policy_bundle_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+    },
+    "policy_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "company_profile_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "erp_context": {
+      "type": "object",
+      "properties": {
+        "request": {
+          "type": "object",
+          "properties": {
+            "entity_ids": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+              }
+            },
+            "as_of_date": {
+              "type": "string",
+              "format": "date"
+            },
+            "horizon_months": {
+              "const": 6
+            },
+            "currencies": {
+              "type": "null"
+            },
+            "include_overdue_summary": {
+              "const": true
+            },
+            "scenario": {
+              "enum": [
+                "baseline",
+                "fixture_only"
+              ]
+            }
+          },
+          "required": [
+            "entity_ids",
+            "as_of_date",
+            "horizon_months",
+            "currencies",
+            "include_overdue_summary",
+            "scenario"
+          ],
+          "additionalProperties": false
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "report": {
+          "$ref": "https://risk-agent.local/schemas/v3_erp_report.json"
+        }
+      },
+      "required": [
+        "request",
+        "idempotency_key",
+        "report"
+      ],
+      "additionalProperties": false
+    },
+    "market": {
+      "type": "object",
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "quote_convention": {
+          "const": "TWD_PER_FOREIGN"
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "SYNTHETIC_DEMO",
+                "ERP_LEDGER",
+                "BANK_QUOTE"
+              ]
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "kind",
+            "reference"
+          ],
+          "additionalProperties": false
+        },
+        "quotes": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "enum": [
+                  "USD",
+                  "EUR",
+                  "JPY"
+                ]
+              },
+              "spot_twd": {
+                "type": "string",
+                "pattern": "^(?!0+(?:\\.0+)?$)[0-9]{1,16}(?:\\.[0-9]{1,8})?$"
+              },
+              "forward_rates": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "period": {
+                      "type": "string",
+                      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+                    },
+                    "rate_twd": {
+                      "type": "string",
+                      "pattern": "^(?!0+(?:\\.0+)?$)[0-9]{1,16}(?:\\.[0-9]{1,8})?$"
+                    }
+                  },
+                  "required": [
+                    "period",
+                    "rate_twd"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "currency",
+              "spot_twd",
+              "forward_rates"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "as_of",
+        "quote_convention",
+        "source",
+        "quotes"
+      ],
+      "additionalProperties": false
+    },
+    "inventory": {
+      "type": "object",
+      "properties": {
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completeness": {
+          "enum": [
+            "CONFIRMED_COMPLETE",
+            "UNKNOWN"
+          ]
+        },
+        "cash_scope": {
+          "const": "EXCLUDED"
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "SYNTHETIC_DEMO",
+                "ERP_LEDGER",
+                "BANK_QUOTE"
+              ]
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "kind",
+            "reference"
+          ],
+          "additionalProperties": false
+        },
+        "existing_hedges": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "properties": {
+              "trade_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+              },
+              "exposure_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "product": {
+                "const": "deliverable_forward"
+              },
+              "currency": {
+                "enum": [
+                  "USD",
+                  "EUR",
+                  "JPY"
+                ]
+              },
+              "period": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+              },
+              "direction": {
+                "enum": [
+                  "BUY_FOREIGN",
+                  "SELL_FOREIGN"
+                ]
+              },
+              "notional": {
+                "type": "string",
+                "pattern": "^(?!0+\\.0{4}$)[0-9]{1,16}\\.[0-9]{4}$"
+              },
+              "forward_rate_twd": {
+                "type": "string",
+                "pattern": "^(?!0+(?:\\.0+)?$)[0-9]{1,16}(?:\\.[0-9]{1,8})?$"
+              },
+              "fee_twd": {
+                "type": "string",
+                "pattern": "^[0-9]{1,16}\\.[0-9]{4}$"
+              },
+              "counterparty_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+              }
+            },
+            "required": [
+              "trade_id",
+              "exposure_key",
+              "product",
+              "currency",
+              "period",
+              "direction",
+              "notional",
+              "forward_rate_twd",
+              "fee_twd",
+              "counterparty_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "as_of",
+        "completeness",
+        "cash_scope",
+        "source",
+        "existing_hedges"
+      ],
+      "additionalProperties": false
+    },
+    "proposal": {
+      "type": "object",
+      "properties": {
+        "proposal_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "solve_status": {
+          "enum": [
+            "OPTIMAL",
+            "FEASIBLE",
+            "INFEASIBLE",
+            "NO_ACTION"
+          ]
+        },
+        "market_snapshot_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+        },
+        "legs": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "properties": {
+              "trade_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+              },
+              "exposure_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "product": {
+                "const": "deliverable_forward"
+              },
+              "currency": {
+                "enum": [
+                  "USD",
+                  "EUR",
+                  "JPY"
+                ]
+              },
+              "period": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+              },
+              "direction": {
+                "enum": [
+                  "BUY_FOREIGN",
+                  "SELL_FOREIGN"
+                ]
+              },
+              "notional": {
+                "type": "string",
+                "pattern": "^(?!0+\\.0{4}$)[0-9]{1,16}\\.[0-9]{4}$"
+              },
+              "forward_rate_twd": {
+                "type": "string",
+                "pattern": "^(?!0+(?:\\.0+)?$)[0-9]{1,16}(?:\\.[0-9]{1,8})?$"
+              },
+              "fee_twd": {
+                "type": "string",
+                "pattern": "^[0-9]{1,16}\\.[0-9]{4}$"
+              },
+              "counterparty_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+              }
+            },
+            "required": [
+              "trade_id",
+              "exposure_key",
+              "product",
+              "currency",
+              "period",
+              "direction",
+              "notional",
+              "forward_rate_twd",
+              "fee_twd",
+              "counterparty_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "conflict_rule_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "proposal_id",
+        "version",
+        "solve_status",
+        "market_snapshot_id",
+        "legs",
+        "conflict_rule_ids"
+      ],
+      "additionalProperties": false
+    },
+    "governance_evidence": {
+      "type": "object",
+      "properties": {
+        "policy_approval_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "procedure_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "liquidity_review_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "reporting_plan_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "register_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "valuation_schedule_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "supervision_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "audit_plan_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "hedging_reviews_per_month": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "personnel": {
+          "type": "object",
+          "properties": {
+            "trader": {
+              "type": "object",
+              "properties": {
+                "actor_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+                },
+                "department": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "actor_id",
+                "department"
+              ],
+              "additionalProperties": false
+            },
+            "confirmer": {
+              "type": "object",
+              "properties": {
+                "actor_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+                },
+                "department": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "actor_id",
+                "department"
+              ],
+              "additionalProperties": false
+            },
+            "settler": {
+              "type": "object",
+              "properties": {
+                "actor_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+                },
+                "department": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "actor_id",
+                "department"
+              ],
+              "additionalProperties": false
+            },
+            "risk_reviewer": {
+              "type": "object",
+              "properties": {
+                "actor_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+                },
+                "department": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "actor_id",
+                "department"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "trader",
+            "confirmer",
+            "settler",
+            "risk_reviewer"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "policy_approval_ref",
+        "procedure_ref",
+        "liquidity_review_ref",
+        "reporting_plan_ref",
+        "register_ref",
+        "valuation_schedule_ref",
+        "supervision_ref",
+        "audit_plan_ref",
+        "hedging_reviews_per_month",
+        "personnel"
+      ],
+      "additionalProperties": false
+    },
+    "context_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "calculated_metrics": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "contract_version",
+    "case_id",
+    "policy_bundle_id",
+    "policy_hash",
+    "company_profile_hash",
+    "erp_context",
+    "market",
+    "inventory",
+    "proposal",
+    "governance_evidence",
+    "context_hash"
+  ],
+  "additionalProperties": false
+}

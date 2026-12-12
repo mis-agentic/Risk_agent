@@ -1,36 +1,28 @@
-# 臺灣規範與校準來源
+# v3 來源與適用邊界
 
-確認日期：2026-12-01（Asia/Taipei）。數值內規與法律分開；config/sources.json 是目前來源目錄，舊美國來源封存於 legacy_us_sources.json，IRS、CFTC、US GAAP 不是目前臺灣規則。
+機器目錄config/v3_external_rules.json，原文data/regulatory_sources。
+完整source隨每條規則及核准包輸出，不只給source_id。
+資料範例與取用流程見[外規白話版](external-rules-guide.md)。本頁列預整理測試素材；AI主線預設檢索及閱讀同一批本地原文，不讀這4組整理結果作答案。
+cache不連網站、不刷新下載時間；live才啟用線上擷取。offline可沿用AI已編譯規範，兩模式皆附原來源。
 
-## 官方來源
+- [金管會原法規](https://law.fsc.gov.tw/LawContent.aspx?id=FL021987)：主要法規識別。
+- [證交所第19條](https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=19)：商品／總額／損失等程序要求。
+- [第20條](https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=20)：職務分離及評估。
+- [第21條](https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=21)：監督與報告。
+- [第22條](https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=22)：備查與稽核。
+- [申報辦法全文](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0450009)：本次未成功下載，不冒充有全文快照。
+- [央行年度額度公告](https://www.cbc.gov.tw/tw/cp-432-178539-47467-1.html)：後續公告已保存，不能取代年度紀錄或原法全文。
+- [財政部入口](https://law-out.mof.gov.tw/LawCategoryMain.aspx?CategoryID=0115)：稅務待確認。
+- [FX Global Code](https://www.newyorkfed.org/fxc/fx-global-code)：自願實務參考，未當成全球強制法律。
 
-| 來源 | 用途與適用性 |
-|---|---|
-| [金管會公開發行公司取得或處分資產處理準則](https://law.fsc.gov.tw/LawContent.aspx?id=FL021987) | 第19–22條的交易程序、契約與損失限額、職務分離、監督、評估與備查。公開發行公司條件式適用；不是法定35/25/15%來源。 |
-| [金管會法規開放資料](https://law.fsc.gov.tw/opendata/index.html) | 後續更新發現入口，尚未自動同步／啟用規則。 |
-| [央行外匯收支或交易申報辦法入口](https://www.cbc.gov.tw/tw/cp-378-135039-95980-1.html) | 實際外匯交易的申報與文件要求。 |
-| [管理外匯條例第6-1條](https://law.banking.gov.tw/Chi/FLAW/FLAWDOC01.aspx?lno=6-1&lsid=FL006404) | 新臺幣50萬元以上等值申報義務的法律依據；分類及銀行作業仍須確認。 |
-| [央行資金匯出入說明](https://www.cbc.gov.tw/tw/cp-2148-101135-49647-1.html) | 現行公司行號每年累積結匯一億美元等說明；適用項目需分類，非所有貿易款全算。 |
-| [113年調高額度公告](https://www.cbc.gov.tw/tw/cp-432-178539-47467-1.html) | 與舊法條文字五千萬比對時保留後續調整及生效日，不能只讀舊PDF。 |
-| [臺灣銀行牌告匯率](https://rate.bot.com.tw/xrt/) | 即期／歷史資料候選；牌告不是實際成交價。本版尚未抓歷史波動率或使用即時報價。 |
-| [財政部主管法規](https://law-out.mof.gov.tw/LawCategoryMain.aspx?CategoryID=0115) | 稅務資料發現；未實作稅率、稅額或避險會計。 |
-| [FX Global Code](https://www.newyorkfed.org/fxc/fx-global-code) | 自願良好實務，不是全球強制法律；跨境交易要另判斷當地規範。 |
+第19–22條頁顯示2025-07-24修正，原文bytes已實際下載；修法日不等於每條生效日。
+snapshot_path／SHA-256對應原始bytes，fetched_url與canonical_law_url分開保留。
+原始下載metadata一律UNVERIFIED，curated目錄另記VERIFIED_REFERENCE_DEMO及實作核對者；
+human_company_approval=false，不宣稱真實公司法律核准。央行source另註原文是公告。
 
-本次只完成來源確認與有限控制映射，不是全面法規／稅制審查。download可保存原文，仍標記UNVERIFIED，無自動排程或規則發布。真實法律身分、證據效力及國外適用性均需另確認。
+capture-source只接受允許清單HTTPS，限制大小；下載不自動啟用。
+revise-rule保存before／after／理由；replace-rule-source才允許明確換來源並要求HUMAN_CONFIRMED與正確hash。
+這是本地自陳維護記錄，尚無編輯者認證或完整法律適用性判斷。
 
-## 門檻推導與限制
-
-config/tw_policy_rationale.json完整保存每個數字的理由：
-- 分母D0依ERP可取得的法人／月份／幣別淨額絕對值換成TWD。
-- 美元35%、歐元25%、日圓15%為內部剩餘風險預算的教學偏好，不代表用歷史資料證明日圓一定最危險。
-- 全部剩餘40%，搭配每幣別±10%壓力，名目損失預算約4%；另留1%價差／費用緩衝，設定5%組合限額。
-- 每桶避險90%；即使全為日圓，15%剩餘上限需要85%避險，仍有可行範圍。
-- 單銀行60%用於分散，單合約30%用於避免過大單筆；不是監理資本比率。
-- 單合約／商品組合損失4%／12%、費用1%均為示範預算，需真實報價及承受度校準。
-
-沒有實際baseline全窗口／歷史匯率回測，不能宣稱門檻最適、業界通用或法律要求。下一步應取得至少一年匯率與實際部位，檢驗歷史／壓力損失及保證金需求，再經公司核准發布新版本。
-
-## 實際交易與方案匯出的區別
-
-檔案匯出不等於新臺幣結匯。央行申報與年度額度需以實際交易、分類、方向、年度及銀行確認判斷，不能把遠期本金當成累積結匯總額。公開發行公司的持續評價及公告義務也不是一次匯出審查就完成。
-本版僅檢查模擬參照存在、角色與預定評估次數，不能認證真實董事會核准、證據真偽或已完成所有申報。
+內規不依賴ERP沒有的淨值、年度結匯額或國家別資料；資料不足不硬設公式。
+現金融資、稅額、避險會計、跨國法律與銀行委託未涵蓋；legal_coverage.complete=false。

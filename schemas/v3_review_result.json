@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://risk-agent.local/schemas/v3_review_result.json",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": "3.0"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "review_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+    },
+    "decision": {
+      "enum": [
+        "APPROVE",
+        "REJECT"
+      ]
+    },
+    "proposal_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "proposal_version": {
+      "type": "integer"
+    },
+    "policy_bundle_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "policy_hash": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "context_hash": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_until": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "review_attempt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "DEFERRED"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actual": {},
+          "limit": {},
+          "difference": {},
+          "required_action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "rationale": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "rule_id",
+          "status",
+          "category",
+          "message",
+          "field",
+          "actual",
+          "limit",
+          "difference",
+          "required_action",
+          "sources",
+          "rationale"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "metrics": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "required_action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "authorization_scope": {
+      "const": "DEMO_PROPOSAL_TEST_ONLY"
+    },
+    "execution_allowed": {
+      "const": false
+    },
+    "erp_verification": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "contract_version",
+    "case_id",
+    "review_id",
+    "decision",
+    "proposal_id",
+    "proposal_version",
+    "policy_bundle_id",
+    "policy_hash",
+    "context_hash",
+    "evaluated_at",
+    "valid_until",
+    "review_attempt",
+    "checks",
+    "metrics",
+    "required_action",
+    "authorization_scope",
+    "execution_allowed",
+    "erp_verification"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,2 @@
+-r requirements-dev.txt
+openai-agents>=0.26,<1

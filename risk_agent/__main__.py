@@ -7,6 +7,7 @@ import argparse
 from copy import deepcopy
 from datetime import timedelta
 import json
+import sys
 from pathlib import Path
 from uuid import uuid4
 
@@ -49,14 +50,19 @@ def legacy_demo():
 
 
 def main():
-    """解析命令列並派送臺灣 v2 demo、prepare、review、export 或來源 fetch。
+    """優先派送v3規範發布／送審／demo，並保留臺灣v2與美國v1命令。
     
     讀取輸入與政策後呼叫對應控制器，最後將結果印成 JSON。
     美國 v1 須顯式選擇 legacy；--at 僅供模擬凍結時鐘，不能作實盤授權。
     非 demo 分支使用 finally 確保關閉資料庫。"""
-    parser = argparse.ArgumentParser(description="Taiwan TWD Risk v2: optimization constraints and proposal export gate")
+    from .v3_cli import COMMANDS, main as v3_main
+    if len(sys.argv) > 1 and sys.argv[1] in COMMANDS:
+        return v3_main()
+    parser = argparse.ArgumentParser(description="Risk v3: publish-rules -> review-and-dispatch -> tests; legacy v2 commands retained")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("demo")
+    for name in sorted(COMMANDS):
+        commands.add_parser(name, add_help=False, help="v3 entry (use this command --help for options)")
+    commands.add_parser("v2-demo")
     commands.add_parser("legacy-demo")
     for command in ("prepare", "review"):
         sub = commands.add_parser(command)
@@ -77,7 +83,7 @@ def main():
     fetch.add_argument("--db", default="artifacts/risk.sqlite")
     fetch.add_argument("--output", default="artifacts/sources")
     args = parser.parse_args()
-    if args.command == "demo":
+    if args.command == "v2-demo":
         result = run_demo()
     elif args.command == "legacy-demo":
         result = legacy_demo()

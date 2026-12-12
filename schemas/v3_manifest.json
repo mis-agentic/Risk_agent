@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://risk-agent.local/schemas/v3_manifest.json",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": "3.0"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+    },
+    "review_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+    },
+    "payload_file": {
+      "const": "approved_payload.json"
+    },
+    "approved_payload_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "execution_allowed": {
+      "const": false
+    }
+  },
+  "required": [
+    "contract_version",
+    "case_id",
+    "review_id",
+    "payload_file",
+    "approved_payload_sha256",
+    "valid_until",
+    "execution_allowed"
+  ],
+  "additionalProperties": false
+}

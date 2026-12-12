@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://risk-agent.local/schemas/v3_approved_test_bundle.json",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": "3.0"
+    },
+    "scope": {
+      "const": "DEMO_PROPOSAL_TEST_ONLY"
+    },
+    "execution_allowed": {
+      "const": false
+    },
+    "review": {
+      "$ref": "https://risk-agent.local/schemas/v3_review_result.json"
+    },
+    "policy_package": {
+      "$ref": "https://risk-agent.local/schemas/v3_policy_package.json"
+    },
+    "review_request": {
+      "$ref": "https://risk-agent.local/schemas/v3_review_request.json"
+    },
+    "source_run_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "proposal_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "legal_coverage": {
+      "type": "object"
+    },
+    "erp_verification": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "contract_version",
+    "scope",
+    "execution_allowed",
+    "review",
+    "policy_package",
+    "review_request",
+    "source_run_id",
+    "proposal_hash",
+    "legal_coverage",
+    "erp_verification"
+  ],
+  "additionalProperties": false
+}

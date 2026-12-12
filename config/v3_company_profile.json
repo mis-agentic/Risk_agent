@@ -1,0 +1,49 @@
+{
+  "mode": "DEMO",
+  "entity_id": "TW01",
+  "jurisdiction": "TW",
+  "functional_currency": "TWD",
+  "is_public_company": true,
+  "legal_identity_basis": "PROJECT_SIMULATION_NOT_REGISTRY_VERIFIED",
+  "currencies": [
+    "USD",
+    "EUR",
+    "JPY"
+  ],
+  "granularity": "entity/currency/month",
+  "allowed_products": [
+    "deliverable_forward"
+  ],
+  "authorization_scope": "DEMO_PROPOSAL_TEST_ONLY",
+  "execution_allowed": false,
+  "name": "Aster Electronics 模擬臺灣公司",
+  "governance_evidence": {
+    "policy_approval_ref": "DEMO-policy_approval_ref",
+    "procedure_ref": "DEMO-procedure_ref",
+    "liquidity_review_ref": "DEMO-liquidity_review_ref",
+    "reporting_plan_ref": "DEMO-reporting_plan_ref",
+    "register_ref": "DEMO-register_ref",
+    "valuation_schedule_ref": "DEMO-valuation_schedule_ref",
+    "hedging_reviews_per_month": 2,
+    "personnel": {
+      "trader": {
+        "actor_id": "trader-demo",
+        "department": "TREASURY"
+      },
+      "confirmer": {
+        "actor_id": "confirmer-demo",
+        "department": "TREASURY"
+      },
+      "settler": {
+        "actor_id": "settler-demo",
+        "department": "TREASURY"
+      },
+      "risk_reviewer": {
+        "actor_id": "risk_reviewer-demo",
+        "department": "RISK"
+      }
+    },
+    "supervision_ref": "DEMO-supervision",
+    "audit_plan_ref": "DEMO-audit"
+  }
+}

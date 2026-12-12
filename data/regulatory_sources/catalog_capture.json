@@ -1,0 +1,62 @@
+{
+  "fsc_19": {
+    "source_id": "fsc_19",
+    "source_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=19",
+    "fetched_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=19",
+    "retrieved_at": "2026-12-12T08:57:10.777298Z",
+    "content_type": "text/html; charset=utf-8",
+    "snapshot_path": "data/regulatory_sources/fsc_19-1ecb4ca6884b6c7b.raw",
+    "snapshot_sha256": "1ecb4ca6884b6c7b4665936f47dc2c1c9a0ab690101e9bf2a9c0a48e00f09914",
+    "byte_length": 9972,
+    "review_status": "UNVERIFIED",
+    "may_activate_rule": false
+  },
+  "fsc_20": {
+    "source_id": "fsc_20",
+    "source_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=20",
+    "fetched_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=20",
+    "retrieved_at": "2026-12-12T08:57:11.006357Z",
+    "content_type": "text/html; charset=utf-8",
+    "snapshot_path": "data/regulatory_sources/fsc_20-fcabbba1fe029958.raw",
+    "snapshot_sha256": "fcabbba1fe0299589bdd7c44afbf4788c286ada09d62cb62c5c720eb40da1e33",
+    "byte_length": 9883,
+    "review_status": "UNVERIFIED",
+    "may_activate_rule": false
+  },
+  "fsc_21": {
+    "source_id": "fsc_21",
+    "source_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=21",
+    "fetched_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=21",
+    "retrieved_at": "2026-12-12T08:57:11.245589Z",
+    "content_type": "text/html; charset=utf-8",
+    "snapshot_path": "data/regulatory_sources/fsc_21-4a172d3a1dcc524a.raw",
+    "snapshot_sha256": "4a172d3a1dcc524a1e8db9f81d89f7de7ea564f03d9152943d65e3668cac1d78",
+    "byte_length": 9842,
+    "review_status": "UNVERIFIED",
+    "may_activate_rule": false
+  },
+  "fsc_22": {
+    "source_id": "fsc_22",
+    "source_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=22",
+    "fetched_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=22",
+    "retrieved_at": "2026-12-12T08:57:11.532327Z",
+    "content_type": "text/html; charset=utf-8",
+    "snapshot_path": "data/regulatory_sources/fsc_22-bc7e47e5ce54caef.raw",
+    "snapshot_sha256": "bc7e47e5ce54caef7838b3199d0a340cecee03e7481c7cfad84c43544ed74a61",
+    "byte_length": 10505,
+    "review_status": "UNVERIFIED",
+    "may_activate_rule": false
+  },
+  "cbc_order": {
+    "source_id": "cbc_order",
+    "source_url": "https://www.cbc.gov.tw/tw/cp-432-178539-47467-1.html",
+    "fetched_url": "https://www.cbc.gov.tw/tw/cp-432-178539-47467-1.html",
+    "retrieved_at": "2026-12-12T08:57:13.964496Z",
+    "content_type": "text/html; charset=utf-8",
+    "snapshot_path": "data/regulatory_sources/cbc_order-516fe7b76057145d.raw",
+    "snapshot_sha256": "516fe7b76057145d136fa7e09873b1ba17bc1ec9fffc8b65d004476dc35a87a1",
+    "byte_length": 45494,
+    "review_status": "UNVERIFIED",
+    "may_activate_rule": false
+  }
+}

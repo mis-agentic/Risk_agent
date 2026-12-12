@@ -1,0 +1,123 @@
+{
+  "version": "TW-DEMO-2026-12-v3",
+  "status": "APPROVED_DEMO",
+  "effective_from": "2026-12-01T00:00:00+08:00",
+  "effective_to": "2027-12-01T00:00:00+08:00",
+  "package_ttl_seconds": 86400,
+  "max_review_attempts": 3,
+  "rules": [
+    {
+      "rule_id": "INT_HEDGE_CAP",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "0 <= H_i <= alpha * E_i",
+      "parameters": {
+        "alpha": "0.80"
+      },
+      "rationale": "對齊組內80%案例，保留20%金額與時序變動緩衝；包含既有合約。"
+    },
+    {
+      "rule_id": "INT_DYNAMIC_CURRENCY_RESIDUAL",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "R_c <= (base_residual - concentration_penalty * D_c / D0) * D_c",
+      "parameters": {
+        "base_residual": "0.50",
+        "concentration_penalty": "0.20"
+      },
+      "equivalent_linear_constraint": "D0 * R_c <= 0.50 * D0 * D_c - 0.20 * D_c^2; D0 and D_c are data parameters",
+      "rationale": "曝險較集中的幣別要求較高保護，最低避險率介於50%與70%，與80%上限相容。"
+    },
+    {
+      "rule_id": "INT_TOTAL_RESIDUAL",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "sum(R_c) <= ratio * D0",
+      "parameters": {
+        "ratio": "0.40"
+      },
+      "rationale": "要求組合至少消除60%原始名目曝險，避免最低成本解為完全不避險。"
+    },
+    {
+      "rule_id": "INT_CONTRACT_NOTIONAL",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "N_trade * S_c <= ratio * D0",
+      "parameters": {
+        "ratio": "0.30"
+      },
+      "rationale": "限制單筆操作規模，無需ERP未提供的淨值資料。"
+    },
+    {
+      "rule_id": "INT_BANK_CONCENTRATION",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "V_bank <= ratio * V_all",
+      "parameters": {
+        "ratio": "0.60"
+      },
+      "rationale": "對既有及新增的整體合約分散交易對手，不是國家信用額度。"
+    },
+    {
+      "rule_id": "INT_FEE_BUDGET",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "sum(fee_twd) <= ratio * D0",
+      "parameters": {
+        "ratio": "0.01"
+      },
+      "rationale": "整本模擬組合成本防呆，每筆費用只計一次。"
+    },
+    {
+      "rule_id": "INT_PORTFOLIO_STRESS",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "max_s(0, -PnL_s) <= ratio * D0",
+      "parameters": {
+        "ratio": "0.05",
+        "spot_shocks": [
+          "-0.10",
+          "0.10"
+        ]
+      },
+      "rationale": "以剩餘曝險40%乘10%衝擊加費用緩衝解釋預算；含遠期價差後仍可能無解。"
+    },
+    {
+      "rule_id": "INT_DERIVATIVE_LOSSES",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "single_contract_loss <= single_ratio * D0; derivative_book_loss <= book_ratio * D0",
+      "parameters": {
+        "single_ratio": "0.04",
+        "book_ratio": "0.12"
+      },
+      "rationale": "獨立監控商品本身的壓力損失。"
+    }
+  ],
+  "calibration": {
+    "status": "SIMULATION_NOT_BACKTESTED",
+    "constant_parameters_are_policy_choices": true,
+    "dynamic_values_are_derived_from_existing_data": true
+  },
+  "freshness": {
+    "market_max_age_seconds": 900,
+    "erp_generated_max_age_seconds": 3600,
+    "inventory_max_age_seconds": 3600,
+    "erp_as_of_max_calendar_days": 1,
+    "calendar_timezone": "Asia/Taipei",
+    "reject_future_timestamps": true,
+    "demo_clock": "explicit shared simulation clock only"
+  },
+  "approved_counterparties": [
+    "BANK_TW_A_DEMO",
+    "BANK_TW_B_DEMO"
+  ],
+  "limits": {
+    "max_hedge_ratio": "0.80",
+    "base_currency_residual": "0.50",
+    "concentration_penalty": "0.20",
+    "max_total_residual_ratio": "0.40",
+    "max_single_contract_ratio": "0.30",
+    "max_counterparty_share": "0.60",
+    "max_fee_ratio": "0.01",
+    "max_stress_loss_ratio": "0.05",
+    "max_contract_loss_ratio": "0.04",
+    "max_derivative_loss_ratio": "0.12",
+    "spot_shocks": [
+      "-0.10",
+      "0.10"
+    ]
+  }
+}

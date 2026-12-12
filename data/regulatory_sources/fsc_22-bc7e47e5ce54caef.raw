@@ -1,0 +1,249 @@
+
+
+<!DOCTYPE html>
+<!--[if lt IE 9 ]>
+<html lang="zh-tw" class="ie8">  
+<![endif]-->
+<!--[if (gt IE 9)|!(IE)]><!-->
+<html lang="zh-tw">
+<!--<![endif]-->
+
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>臺灣證券交易所 法規分享知識庫</title>
+    <link rel="shortcut icon" href="#">
+    <link rel="stylesheet" href="/css/reset.css" />
+    <link rel="stylesheet" href="/css/layout.css?20230703" />
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/law.css" />
+	<link rel="stylesheet" href="/css/wordsize.css" />
+    <script type="text/javascript" src="/js/jquery-3.7.1.min.js"></script>
+    <script type="text/javascript" src="/js/GoogleAnalytics.js"></script>    
+    <script type="text/javascript" src="/js/cookieFontsize.js"></script>  
+    <script type="text/javascript" src="/js/IsMobile.js"></script>
+</head>
+<body>
+    <form name="form1" method="post" action="./DOC01.aspx?FLCODE=FL021987&amp;FLNO=22" id="form1">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="8XKaCu/++SnpTq2OkIb5A/xbXTOcmsF0uXwTNlPabGJwJX5Mrsi6letUlyrO2sDN0jscLHkiTvb9AwrdiyHilaQC5HeuGBaTCR8RxPkXsmhuIxx1KMKwf0B5e9/JucR377eKVJ26OHtc7lyDgFXAzMaNSsBuZQs0acVx1hLUA/ROhGpVe/9mTpJI39i25GmZEzhi2wIdEuj8UfFErV8BgoHh2i9tOcT53qXJcU2CzEoKKKJPy2NJnKKZ5Pr27Grhy/jcWgBEdfJJRRxBUz0tizjMuUs=" />
+
+
+<script type="text/javascript">
+//<![CDATA[
+
+function GoPrinter() { window.open('/TW/law/DOC01_print.aspx?FLCODE=FL021987\u0026FLNO=22', '友善列印'); }
+
+function GoWord() { window.open('/TW/law/DOC01_word.aspx?FLCODE=FL021987\u0026FLNO=22', 'Word'); }
+//]]>
+</script>
+
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="DBFC9ED7" />
+<input type="hidden" name="__VIEWSTATEENCRYPTED" id="__VIEWSTATEENCRYPTED" value="" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="vkdzbo0WwdtTLPiMgoJPba40iM66HORG9CEmcS3iPd+ggVnrH2YxDjVv2zkrIrYcfo3icuHUa+POIQeJhI6zD3XwSuEcVpcimJNOsSXdaRr2XX9eqZsy2J2s6zzUKcT5poDt2k0Sta4hElvLd/dGLq8qMiqtR53lg1ADxPnJfa1fhuDD" />
+    <div id="main">
+        <div id="header">          
+          <!--正式站才要 Google tag (gtag.js) -->
+          
+            <a href="/TW/Index.aspx"><span class="logo">臺灣證券交易所 法規分享知識庫</span></a>
+            <!-- 主選單開始 -->
+            <div id="main-menu">
+                <ul class="nav">
+                    <li class="nav-News">
+                        <a id="hlNavNews" title="近期修訂" href="/TW/Default.aspx">近期修訂</a></li>
+                    <li class="nav-Law">
+                        <a id="hlNavLaw" title="法令規章" class="current" href="/TW/LawLst.aspx">法令規章</a></li>
+                    <li class="nav-Subject">
+                        <a id="hlNavSubject" title="主題分類" href="/TW/Categories.aspx">主題分類</a></li>
+                    <li class="nav-Search">
+                        <a id="hlNavSearch" title="綜合查詢" href="/TW/Search.aspx">綜合查詢</a></li>
+                </ul>
+            </div>
+            <a href="/TW/Index.aspx"><div id="system-name"></div></a>
+            <div id="sub-menu">
+                <ul class="nav">
+                    <li class="nav-chi"><a href="/TW/Index.aspx" title="首頁">首頁</a></li>
+                    <li class="nav-form"><a href="/TW/Applications.aspx" title="申請書表">申請書表</a></li>
+                    <li class="nav-eng"><a href="/ENG/EN/Index.aspx" title="English">English</a></li>
+                    
+                    <li class="nav-rss"><a href="/TW/RSSIndex.aspx" title="RSS">RSS</a></li>
+                    <li class="nav-words"><a href="/TW/Vocabulary.aspx" title="詞彙查詢">詞彙查詢</a></li>
+                    <li class="nav-guide"><a href="/download/法規分享知識庫系統使用者操作手冊（市場規章）.pdf" target="_blank" title="操作手冊">操作手冊</a></li>
+                </ul>
+            </div>
+        </div>
+		
+		<!--控制字體大小-->
+		<div id="wordsize">
+			<ul>
+			  <li>字級設定：</li>
+			  <li>
+				<span class="word_size_s" >
+				  <a href="#" title="小字型" id="sizes">小</a>
+				</span>
+			  </li>
+			  <li>
+				<span class="word_size_m" >
+				  <a href="#" title="中字型" id="sizem">中</a>
+				</span>
+			  </li>
+			  <li>
+				<span class="word_size_b" >
+				  <a href="#" title="大字型" id="sizeb">大</a>
+				</span>
+			  </li>
+			</ul>
+		</div>
+		
+        <div id="Container">
+            <div id="Content">
+                
+    <div class="dvPrint"><input type="image" name="ctl00$cphContain$Print1$Image1" id="Image1" class="btn" src="/images/btn_print.gif" onclick="GoPrinter(); return false;" border="0" />
+
+</div>
+    <div class="dvPrint"><input type="image" name="ctl00$cphContain$ExportWord$Image1" id="Image1" class="btn" src="/images/btn_word.gif" onclick="GoWord(); return false;" border="0" />
+
+
+
+</div>
+    <div class="dvPrint"><input type="image" name="ctl00$cphContain$ExportPDF$Image1" id="Image1" class="btn" src="/images/btn_pdf.gif" border="0" />
+
+    
+    
+
+
+
+
+</div>
+    <h3>條文內容</h3>
+    <table id="LawHeader" class="law-header" border="0">
+	<tr>
+		<th width="10%" align="right" nowrap="nowrap">
+            <span>名　　稱：</span>
+        </th>
+		<td width="90%">
+          <p>
+                
+                <a id="hlLNNAME" href="/TW/law/DAT0201.aspx?FLCODE=FL021987">公開發行公司取得或處分資產處理準則</a>&nbsp;
+                <a id="hlLang" class="en" href="https://twse-regulation.twse.com.tw/ENG/EN/law/DOC01.aspx?FLCODE=FL021987&amp;FLNO=22">英</a>
+
+            </p>
+            <p>
+                Regulations Governing the Acquisition and Disposal of Assets by Public Companies
+            </p>
+        </td>
+	</tr>
+	<tr>
+		<th align="right" nowrap="nowrap">
+            修正日期：
+        </th>
+		<td nowrap="nowrap">
+          民國 114 年 07 月 24 日
+        </td>
+	</tr>
+	<tr>
+		<th align="right" nowrap="nowrap">
+            
+        </th>
+		<td class="ValidNote">
+        
+            
+            
+        </td>
+	</tr>
+	<tr>
+		<th align="right" nowrap="nowrap">
+            
+        </th>
+		<td nowrap="nowrap">
+           
+        </td>
+	</tr>
+</table>
+
+
+    
+<div class="law-menu">    
+    <a id="hlLaw" class="button green" href="/TW/law/DAT0201.aspx?FLCODE=FL021987">所有條文</a>
+    <a id="hlChar" class="button green" href="/TW/law/DAT03.aspx?FLCODE=FL021987">編 章 節</a>
+    <a id="hlLawQ" class="button green" href="/TW/law/QRY01.aspx?FLCODE=FL021987">條文檢索</a>
+    <a id="hlLNoQ" class="button green" href="/TW/law/QRY02.aspx?FLCODE=FL021987">條號查詢</a>
+    <a id="hlAccord" class="button green" href="/TW/law/DAT04.aspx?FLCODE=FL021987&amp;FLTYPE=A">制定依據</a>
+    
+    <a id="hlAmended" class="button green" href="/TW/law/DAT08.aspx?FLCODE=FL021987">修正條文</a>
+    
+    <a id="hlHistory" class="button green" href="/TW/law/DAT01.aspx?FLCODE=FL021987">歷史沿革</a>
+    <a id="hlEng" class="button orange" href="https://twse-regulation.twse.com.tw/ENG/EN/law/DOC01.aspx?FLCODE=FL021987&amp;FLNO=22">English</a>
+</div>
+
+    <table class="law-data-list">
+        <tr>
+            <td width="11%" nowrap="nowrap" align="center">
+                第 22 條
+            </td>
+            <td width="89%">
+                <pre><pre>公開發行公司從事衍生性商品交易，應建立備查簿，就從事衍生性商品交
+易之種類、金額、董事會通過日期及依第二十條第四款、前條第一項第二
+款及第二項第一款應審慎評估之事項，詳予登載於備查簿備查。
+公開發行公司內部稽核人員應定期瞭解衍生性商品交易內部控制之允當性
+，並按月稽核交易部門對從事衍生性商品交易處理程序之遵循情形，作成
+稽核報告，如發現重大違規情事，應以書面通知各監察人。
+已依本法規定設置獨立董事者，於依前項通知各監察人事項，應一併書面
+通知獨立董事。
+已依本法規定設置審計委員會者，第二項對於監察人之規定，於審計委員
+會準用之。</pre></pre>
+            </td>
+        </tr>
+    </table>
+    <div class="law-rela">
+        
+        
+        <h4>相關函釋：</h4>
+        
+                <ul>
+            
+                <li>
+                    <a id="hlFETitle" href="/TW/int/DAT01.aspx?FLCODE=FE366562">臺證上一字第 1121800470 號</a>
+                </li>
+            
+                <li>
+                    <a id="hlFETitle" href="/TW/int/DAT01.aspx?FLCODE=FE272646">台期交字第 10302013440 號</a>
+                </li>
+            
+                <li>
+                    <a id="hlFETitle" href="/TW/int/DAT01.aspx?FLCODE=FE227059">金管證券字第 0980053778 號</a>
+                </li>
+            
+                </ul>
+            
+        <h4>相關法條：</h4><ul 條 (-1911.00.00)</a></li><li><a href="/TW/law/DAT07.aspx?TY=L&FLCODE=FL021987&FLNO=22&LSID=FL021987&LDATE=20250724">公開發行公司取得或處分資產處理準則 第 20、21 條 (114.07.24)</li></a></ul>
+    </div>
+
+            </div>
+        </div>
+        <div id="footer">
+            <div id="copyright">
+                <div class="logo">
+                    <img src="/images/slogan.png" alt="攜手同行 邁向未來 PARTNERS TODAY TOMORROW AND BEYOND" width="390" height="50" align="absmiddle" />
+                </div>
+                <div class="word">
+                    <table>
+                        <tr>
+                            <td><b>建議瀏覽解析度 1024 x 768</b></td>
+                            <td><b>建議瀏覽器字型大小：中字型</b></td>
+							<td rowspan="3"><div class="mobile"><a href="https://twse-regulation.twse.com.tw/m/Categories.aspx">行動版</a></div></td>
+                        </tr>
+                        <tr>
+                            <td><b>瀏覽人數：<span id="lbCOUNT">82,463,535</span></b></td>
+                            <td><b>本月瀏覽人數：<span id="lbCOUNTMounth">928,718</span></b></td>
+                        </tr>
+                        <tr>
+                            <td><b>資料最新修訂日期：<span id="lbDate">115.12.11</span></b></td>
+                            <td></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    </form>
+</body>
+</html>

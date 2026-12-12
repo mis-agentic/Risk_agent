@@ -1,0 +1,602 @@
+{
+  "erp_request_template": {
+    "entity_ids": [
+      "TW01"
+    ],
+    "as_of_date": "SET_BY_OPTIMIZATION",
+    "horizon_months": 6,
+    "currencies": null,
+    "include_overdue_summary": true,
+    "scenario": "baseline"
+  },
+  "erp_contract": {
+    "schema_version": "1.0.0",
+    "analyze_endpoint": "POST /v1/exposures/analyze",
+    "report_endpoint": "GET /v1/exposures/{run_id}",
+    "idempotency_key_required": true,
+    "headers": [
+      "X-API-Key",
+      "Idempotency-Key"
+    ],
+    "secrets_location": "local environment only",
+    "verification": "Risk replays the same policy-constrained request and key in the same tenant and compares run_id and full report",
+    "request_new_erp_fields": false
+  },
+  "required_erp_fields": [
+    "schema_version",
+    "run_id",
+    "status",
+    "validation_status",
+    "as_of_date",
+    "generated_at",
+    "horizon_months",
+    "existing_hedges_included",
+    "exposures[].entity_id",
+    "exposures[].functional_currency",
+    "exposures[].currency",
+    "exposures[].period",
+    "exposures[].ar_open",
+    "exposures[].ap_open",
+    "exposures[].net_exposure",
+    "exposures[].direction",
+    "exposures[].source_ar_count",
+    "exposures[].source_ap_count",
+    "overdue_summary",
+    "data_quality_issues",
+    "provenance"
+  ],
+  "variable_bindings": [
+    {
+      "symbol": "AR_i",
+      "source": "ERP",
+      "path": "erp_report.exposures[i].ar_open"
+    },
+    {
+      "symbol": "AP_i",
+      "source": "ERP",
+      "path": "erp_report.exposures[i].ap_open"
+    },
+    {
+      "symbol": "N_i",
+      "source": "ERP",
+      "path": "erp_report.exposures[i].net_exposure",
+      "validation": "N_i = AR_i - AP_i"
+    },
+    {
+      "symbol": "S_c",
+      "source": "EXISTING_FX_CONTEXT",
+      "path": "market.quotes[c].spot_twd",
+      "unit": "TWD_PER_FOREIGN"
+    },
+    {
+      "symbol": "H_old_i",
+      "source": "CONFIRMED_INVENTORY",
+      "path": "inventory.existing_hedges",
+      "aggregation": "same exposure_key and valid hedging direction"
+    },
+    {
+      "symbol": "H_new_i",
+      "source": "OPTIMIZATION_DECISION",
+      "path": "proposal.legs",
+      "aggregation": "same exposure_key and valid hedging direction"
+    }
+  ],
+  "derived_variables": [
+    {
+      "symbol": "E_i",
+      "formula": "abs(N_i)"
+    },
+    {
+      "symbol": "H_i",
+      "formula": "H_old_i + H_new_i"
+    },
+    {
+      "symbol": "D_c",
+      "formula": "sum(E_i * S_c for i in currency c)"
+    },
+    {
+      "symbol": "D0",
+      "formula": "sum(D_c)"
+    },
+    {
+      "symbol": "w_c",
+      "formula": "D_c / D0",
+      "guard": "D0 > 0"
+    },
+    {
+      "symbol": "rho_c",
+      "formula": "base_currency_residual - concentration_penalty * w_c"
+    },
+    {
+      "symbol": "R_c",
+      "formula": "sum((E_i - H_i) * S_c for i in currency c)"
+    },
+    {
+      "symbol": "V_bank",
+      "formula": "sum(all existing and proposed contract notionals for bank * corresponding S_c)"
+    },
+    {
+      "symbol": "V_all",
+      "formula": "sum(V_bank)"
+    }
+  ],
+  "evaluation_contract": {
+    "formula_representation": "DESCRIPTIVE_ALLOWLISTED_RULE_IDS_NOT_EXECUTABLE_PYTHON",
+    "parameter_calculation": "Optimization calculates from existing ERP and market fields before solving",
+    "review_calculation": "Risk independently recomputes from the single returned full context",
+    "denominator": "fixed original exposure in TWD; not residual total",
+    "decimal_amount_format": "four-decimal string",
+    "zero_exposure": "NO_ACTION only if no outstanding hedges; do not divide by zero",
+    "new_risk_input_round_required": false
+  },
+  "market_requirements": {
+    "quote_convention": "TWD_PER_FOREIGN",
+    "required": [
+      "snapshot_id",
+      "as_of",
+      "source",
+      "quotes[].currency",
+      "quotes[].spot_twd",
+      "quotes[].forward_rates[].period",
+      "quotes[].forward_rates[].rate_twd"
+    ],
+    "max_age_seconds": 900,
+    "forward_price": "outright rate, not forward points",
+    "new_erp_fields_required": false
+  },
+  "inventory_requirements": {
+    "completeness": "CONFIRMED_COMPLETE",
+    "cash_scope": "EXCLUDED",
+    "source_required": true,
+    "empty_inventory": "must have explicit demo confirmation; missing is not zero"
+  },
+  "proposal_contract": {
+    "review_input": "one complete package: identity, ERP request/key/report, market, inventory, proposal, governance_evidence, context_hash",
+    "legs_scope": "new trades only",
+    "allowed_counterparties": [
+      "BANK_TW_A_DEMO",
+      "BANK_TW_B_DEMO"
+    ],
+    "mandatory_leg_fields": [
+      "trade_id",
+      "exposure_key",
+      "product",
+      "currency",
+      "period",
+      "direction",
+      "notional",
+      "forward_rate_twd",
+      "fee_twd",
+      "counterparty_id"
+    ],
+    "on_missing_data": "REJECT",
+    "on_infeasible": "REJECT without relaxing constraints"
+  },
+  "delivery_contract": {
+    "target": "mas-e2e-tests",
+    "owner": "Risk_agent",
+    "transport": "RISK_OWNED_FILE_REFERENCE_AND_PYTEST_ADAPTER",
+    "output_directory": "Risk_agent/artifacts/outbox",
+    "manifest_environment_variable": "RISK_APPROVED_MANIFEST",
+    "test_adapter_location": "Risk_agent/integration/mas_e2e",
+    "edit_other_repositories": false,
+    "write_test_reports_or_cache_to_other_repositories": false,
+    "only_on": "APPROVE",
+    "all_skipped_is_success": false,
+    "bank_execution_allowed": false
+  },
+  "legal_coverage": {
+    "complete": false,
+    "evidence_level": "SELF_ATTESTED_DEMO",
+    "deferred": [
+      "actual settlement reporting",
+      "tax",
+      "accounting",
+      "ongoing statutory performance",
+      "unknown cross-border applicability"
+    ]
+  },
+  "source_import_policy": {
+    "download_status": "UNVERIFIED until reviewed",
+    "required_review_fields": [
+      "original_source",
+      "article_locator",
+      "revision",
+      "effective_date_status",
+      "snapshot_hash",
+      "reviewer",
+      "reviewed_at"
+    ],
+    "human_override_fields": [
+      "rule_id",
+      "before",
+      "after",
+      "reason",
+      "editor",
+      "edited_at",
+      "new_policy_version"
+    ]
+  },
+  "hash_contract": {
+    "context_hash_fields": [
+      "erp_context",
+      "market",
+      "inventory",
+      "company_profile_hash",
+      "policy_hash"
+    ],
+    "request_hash": "entire review_request",
+    "policy_hash": "canonical package excluding its own policy_hash field",
+    "policy_bundle_id": "independent identifier, not a self-referencing digest",
+    "payload_hash": "canonical payload bytes; digest lives in separate manifest"
+  },
+  "contract_version": "3.0",
+  "status": "READY",
+  "policy_bundle_id": "policy-6d5e6d6b12454dc185e501fe52a9fed2",
+  "policy_version": "TW-DEMO-2026-12-v3",
+  "company_profile_hash": "53dfb7fbc018c4649894e5cf52b4d3f31ab21c04b5e23dc8065f4de5d24060e4",
+  "issued_at": "2026-12-12T02:01:00Z",
+  "valid_until": "2026-12-13T02:01:00Z",
+  "scope": {
+    "mode": "DEMO",
+    "entity_id": "TW01",
+    "jurisdiction": "TW",
+    "functional_currency": "TWD",
+    "is_public_company": true,
+    "legal_identity_basis": "PROJECT_SIMULATION_NOT_REGISTRY_VERIFIED",
+    "currencies": [
+      "USD",
+      "EUR",
+      "JPY"
+    ],
+    "granularity": "entity/currency/month",
+    "allowed_products": [
+      "deliverable_forward"
+    ],
+    "authorization_scope": "DEMO_PROPOSAL_TEST_ONLY",
+    "execution_allowed": false
+  },
+  "company_profile": {
+    "mode": "DEMO",
+    "entity_id": "TW01",
+    "jurisdiction": "TW",
+    "functional_currency": "TWD",
+    "is_public_company": true,
+    "legal_identity_basis": "PROJECT_SIMULATION_NOT_REGISTRY_VERIFIED",
+    "currencies": [
+      "USD",
+      "EUR",
+      "JPY"
+    ],
+    "granularity": "entity/currency/month",
+    "allowed_products": [
+      "deliverable_forward"
+    ],
+    "authorization_scope": "DEMO_PROPOSAL_TEST_ONLY",
+    "execution_allowed": false,
+    "name": "Aster Electronics 模擬臺灣公司",
+    "governance_evidence": {
+      "policy_approval_ref": "DEMO-policy_approval_ref",
+      "procedure_ref": "DEMO-procedure_ref",
+      "liquidity_review_ref": "DEMO-liquidity_review_ref",
+      "reporting_plan_ref": "DEMO-reporting_plan_ref",
+      "register_ref": "DEMO-register_ref",
+      "valuation_schedule_ref": "DEMO-valuation_schedule_ref",
+      "hedging_reviews_per_month": 2,
+      "personnel": {
+        "trader": {
+          "actor_id": "trader-demo",
+          "department": "TREASURY"
+        },
+        "confirmer": {
+          "actor_id": "confirmer-demo",
+          "department": "TREASURY"
+        },
+        "settler": {
+          "actor_id": "settler-demo",
+          "department": "TREASURY"
+        },
+        "risk_reviewer": {
+          "actor_id": "risk_reviewer-demo",
+          "department": "RISK"
+        }
+      },
+      "supervision_ref": "DEMO-supervision",
+      "audit_plan_ref": "DEMO-audit"
+    }
+  },
+  "external_rules": [
+    {
+      "rule_id": "TW_FSC_19_PROGRAM_LIMITS",
+      "classification": "EXTERNAL_LAW_CONDITIONAL",
+      "source": {
+        "authority": "金融監督管理委員會",
+        "title": "公開發行公司取得或處分資產處理準則",
+        "article": "19",
+        "source_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=19",
+        "comparison_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=19",
+        "law_revision_date": "2025-07-24",
+        "effective_from": null,
+        "retrieved_on": "2026-12-12",
+        "snapshot_path": "data/regulatory_sources/fsc_19-1ecb4ca6884b6c7b.raw",
+        "snapshot_sha256": "1ecb4ca6884b6c7b4665936f47dc2c1c9a0ab690101e9bf2a9c0a48e00f09914",
+        "review_status": "VERIFIED_REFERENCE_DEMO",
+        "source_id": "fsc_19",
+        "fetched_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=19",
+        "retrieved_at": "2026-12-12T08:57:10.777298Z",
+        "content_type": "text/html; charset=utf-8",
+        "byte_length": 9972,
+        "may_activate_rule": false,
+        "canonical_law_url": "https://law.fsc.gov.tw/LawContent.aspx?id=FL021987",
+        "effective_date_status": "NOT_VERIFIED_FOR_LIVE",
+        "reviewed_by": "implementation_reference_check",
+        "reviewed_at": "2026-12-12T08:57:10.777298Z",
+        "human_company_approval": false
+      },
+      "applicability": "TW non-financial public company conducting derivatives trades",
+      "enforcement_stage": "PRE_TEST_PROPOSAL",
+      "requirement_summary": "程序應列明商品、契約總額與全部及個別合約損失額度。",
+      "required_evidence": [
+        "procedure_ref",
+        "policy_approval_ref"
+      ],
+      "automated_check": "presence of demo evidence references and configured internal limits",
+      "coverage_limit": "不驗證真實董事會核准；數值來自模擬內規。"
+    },
+    {
+      "rule_id": "TW_FSC_20_ROLE_AND_REVIEW",
+      "classification": "EXTERNAL_LAW_CONDITIONAL",
+      "source": {
+        "authority": "金融監督管理委員會",
+        "title": "公開發行公司取得或處分資產處理準則",
+        "article": "20",
+        "source_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=20",
+        "comparison_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=20",
+        "law_revision_date": "2025-07-24",
+        "effective_from": null,
+        "retrieved_on": "2026-12-12",
+        "snapshot_path": "data/regulatory_sources/fsc_20-fcabbba1fe029958.raw",
+        "snapshot_sha256": "fcabbba1fe0299589bdd7c44afbf4788c286ada09d62cb62c5c720eb40da1e33",
+        "review_status": "VERIFIED_REFERENCE_DEMO",
+        "source_id": "fsc_20",
+        "fetched_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=20",
+        "retrieved_at": "2026-12-12T08:57:11.006357Z",
+        "content_type": "text/html; charset=utf-8",
+        "byte_length": 9883,
+        "may_activate_rule": false,
+        "canonical_law_url": "https://law.fsc.gov.tw/LawContent.aspx?id=FL021987",
+        "effective_date_status": "NOT_VERIFIED_FOR_LIVE",
+        "reviewed_by": "implementation_reference_check",
+        "reviewed_at": "2026-12-12T08:57:11.006357Z",
+        "human_company_approval": false
+      },
+      "applicability": "same conditional public-company scope",
+      "enforcement_stage": "PRE_TEST_PROPOSAL",
+      "requirement_summary": "核對職務分離、風控部門獨立及業務避險評估安排。",
+      "required_evidence": [
+        "personnel",
+        "valuation_schedule_ref",
+        "hedging_reviews_per_month"
+      ],
+      "automated_check": "distinct trader/confirmer/settler; independent risk department; hedging review plan at least twice monthly",
+      "coverage_limit": "安排與自陳參照不證明實際履行或文件真偽。"
+    },
+    {
+      "rule_id": "TW_FSC_21_22_SUPERVISION_RECORDS",
+      "classification": "EXTERNAL_LAW_CONDITIONAL",
+      "source": {
+        "authority": "金融監督管理委員會",
+        "title": "公開發行公司取得或處分資產處理準則",
+        "article": "21-22",
+        "source_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=21",
+        "comparison_url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=G0400069",
+        "law_revision_date": "2025-07-24",
+        "effective_from": null,
+        "retrieved_on": "2026-12-12",
+        "snapshot_path": "data/regulatory_sources/fsc_21-4a172d3a1dcc524a.raw",
+        "snapshot_sha256": "4a172d3a1dcc524a1e8db9f81d89f7de7ea564f03d9152943d65e3668cac1d78",
+        "review_status": "VERIFIED_REFERENCE_DEMO",
+        "source_id": "fsc_21",
+        "fetched_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=21",
+        "retrieved_at": "2026-12-12T08:57:11.245589Z",
+        "content_type": "text/html; charset=utf-8",
+        "byte_length": 9842,
+        "may_activate_rule": false,
+        "canonical_law_url": "https://law.fsc.gov.tw/LawContent.aspx?id=FL021987",
+        "effective_date_status": "NOT_VERIFIED_FOR_LIVE",
+        "reviewed_by": "implementation_reference_check",
+        "reviewed_at": "2026-12-12T08:57:11.245589Z",
+        "human_company_approval": false
+      },
+      "applicability": "same conditional public-company scope",
+      "enforcement_stage": "PRE_TEST_PROPOSAL",
+      "requirement_summary": "保留監督、異常報告、備查與稽核安排。",
+      "required_evidence": [
+        "supervision_ref",
+        "reporting_plan_ref",
+        "register_ref",
+        "audit_plan_ref"
+      ],
+      "automated_check": "required demo references present; save review trail",
+      "coverage_limit": "本地紀錄不取代法定備查、稽核或董事會作業。",
+      "supporting_sources": [
+        {
+          "authority": "金融監督管理委員會",
+          "title": "公開發行公司取得或處分資產處理準則",
+          "article": "22",
+          "source_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=22",
+          "comparison_url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=G0400069",
+          "law_revision_date": "2025-07-24",
+          "effective_from": null,
+          "retrieved_on": "2026-12-12",
+          "snapshot_path": "data/regulatory_sources/fsc_22-bc7e47e5ce54caef.raw",
+          "snapshot_sha256": "bc7e47e5ce54caef7838b3199d0a340cecee03e7481c7cfad84c43544ed74a61",
+          "review_status": "VERIFIED_REFERENCE_DEMO",
+          "source_id": "fsc_22",
+          "fetched_url": "https://twse-regulation.twse.com.tw/TW/law/DOC01.aspx?FLCODE=FL021987&FLNO=22",
+          "retrieved_at": "2026-12-12T08:57:11.532327Z",
+          "content_type": "text/html; charset=utf-8",
+          "byte_length": 10505,
+          "may_activate_rule": false,
+          "canonical_law_url": "https://law.fsc.gov.tw/LawContent.aspx?id=FL021987",
+          "effective_date_status": "NOT_VERIFIED_FOR_LIVE",
+          "reviewed_by": "implementation_reference_check",
+          "reviewed_at": "2026-12-12T08:57:11.245589Z",
+          "human_company_approval": false
+        }
+      ]
+    },
+    {
+      "rule_id": "TW_CBC_SETTLEMENT_OBLIGATIONS",
+      "classification": "EXTERNAL_LAW_CONDITIONAL",
+      "source": {
+        "authority": "中央銀行",
+        "title": "外匯收支或交易申報辦法",
+        "article": "2,4-6 and subsequent applicable orders",
+        "source_url": "https://www.cbc.gov.tw/tw/cp-432-178539-47467-1.html",
+        "supplement_url": "https://www.cbc.gov.tw/tw/cp-432-178539-47467-1.html",
+        "law_revision_date": "2022-12-26",
+        "supplement_published_on": "2024-10-30",
+        "effective_from": null,
+        "retrieved_on": "2026-12-12",
+        "snapshot_path": "data/regulatory_sources/cbc_order-516fe7b76057145d.raw",
+        "snapshot_sha256": "516fe7b76057145d136fa7e09873b1ba17bc1ec9fffc8b65d004476dc35a87a1",
+        "review_status": "VERIFIED_REFERENCE_DEMO",
+        "source_id": "cbc_order",
+        "fetched_url": "https://www.cbc.gov.tw/tw/cp-432-178539-47467-1.html",
+        "retrieved_at": "2026-12-12T08:57:13.964496Z",
+        "content_type": "text/html; charset=utf-8",
+        "byte_length": 45494,
+        "may_activate_rule": false,
+        "canonical_law_url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0450009",
+        "effective_date_status": "NOT_VERIFIED_FOR_LIVE",
+        "reviewed_by": "implementation_reference_check",
+        "reviewed_at": "2026-12-12T08:57:13.964496Z",
+        "human_company_approval": false,
+        "source_kind": "OFFICIAL_SUPPLEMENT_TO_LAW",
+        "snapshot_document_title": "央行2024-10-30調高年度結匯額度官方說明",
+        "coverage_note": "快照是後續公告；原申報辦法全文URL另列，未宣稱已下載該全文。"
+      },
+      "applicability": "actual FX receipt/payment or settlement subject to transaction classification",
+      "enforcement_stage": "DEFERRED_TO_EXECUTION",
+      "requirement_summary": "交易申報及年度結匯依適用分類、排除項目與後續命令處理。",
+      "required_evidence": [],
+      "automated_check": "enforce proposal-test-only scope and block bank execution",
+      "coverage_limit": "現有ERP月報沒有年度紀錄與完整分類；不以遠期名目本金冒充已使用結匯額度。"
+    }
+  ],
+  "internal_rules": [
+    {
+      "rule_id": "INT_HEDGE_CAP",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "0 <= H_i <= alpha * E_i",
+      "parameters": {
+        "alpha": "0.80"
+      },
+      "rationale": "對齊組內80%案例，保留20%金額與時序變動緩衝；包含既有合約。"
+    },
+    {
+      "rule_id": "INT_DYNAMIC_CURRENCY_RESIDUAL",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "R_c <= (base_residual - concentration_penalty * D_c / D0) * D_c",
+      "parameters": {
+        "base_residual": "0.50",
+        "concentration_penalty": "0.20"
+      },
+      "equivalent_linear_constraint": "D0*R_c <= base_residual*D0*D_c - concentration_penalty*D_c^2; data parameters fixed before solving",
+      "rationale": "曝險較集中的幣別要求較高保護，最低避險率介於50%與70%，與80%上限相容。"
+    },
+    {
+      "rule_id": "INT_TOTAL_RESIDUAL",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "sum(R_c) <= ratio * D0",
+      "parameters": {
+        "ratio": "0.40"
+      },
+      "rationale": "要求組合至少消除60%原始名目曝險，避免最低成本解為完全不避險。"
+    },
+    {
+      "rule_id": "INT_CONTRACT_NOTIONAL",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "N_trade * S_c <= ratio * D0",
+      "parameters": {
+        "ratio": "0.30"
+      },
+      "rationale": "限制單筆操作規模，無需ERP未提供的淨值資料。"
+    },
+    {
+      "rule_id": "INT_BANK_CONCENTRATION",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "V_bank <= ratio * V_all",
+      "parameters": {
+        "ratio": "0.60"
+      },
+      "rationale": "對既有及新增的整體合約分散交易對手，不是國家信用額度。"
+    },
+    {
+      "rule_id": "INT_FEE_BUDGET",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "sum(fee_twd) <= ratio * D0",
+      "parameters": {
+        "ratio": "0.01"
+      },
+      "rationale": "整本模擬組合成本防呆，每筆費用只計一次。"
+    },
+    {
+      "rule_id": "INT_PORTFOLIO_STRESS",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "max_s(0, -PnL_s) <= ratio * D0",
+      "parameters": {
+        "ratio": "0.05",
+        "spot_shocks": [
+          "-0.10",
+          "0.10"
+        ]
+      },
+      "rationale": "以剩餘曝險40%乘10%衝擊加費用緩衝解釋預算；含遠期價差後仍可能無解。"
+    },
+    {
+      "rule_id": "INT_DERIVATIVE_LOSSES",
+      "classification": "INTERNAL_SIMULATION",
+      "formula": "single_contract_loss <= single_ratio * D0; derivative_book_loss <= book_ratio * D0",
+      "parameters": {
+        "single_ratio": "0.04",
+        "book_ratio": "0.12"
+      },
+      "rationale": "獨立監控商品本身的壓力損失。"
+    }
+  ],
+  "limits": {
+    "max_hedge_ratio": "0.80",
+    "base_currency_residual": "0.50",
+    "concentration_penalty": "0.20",
+    "max_total_residual_ratio": "0.40",
+    "max_single_contract_ratio": "0.30",
+    "max_counterparty_share": "0.60",
+    "max_fee_ratio": "0.01",
+    "max_stress_loss_ratio": "0.05",
+    "max_contract_loss_ratio": "0.04",
+    "max_derivative_loss_ratio": "0.12",
+    "spot_shocks": [
+      "-0.10",
+      "0.10"
+    ]
+  },
+  "freshness": {
+    "market_max_age_seconds": 900,
+    "erp_generated_max_age_seconds": 3600,
+    "inventory_max_age_seconds": 3600,
+    "erp_as_of_max_calendar_days": 1,
+    "calendar_timezone": "Asia/Taipei",
+    "reject_future_timestamps": true,
+    "demo_clock": "explicit shared simulation clock only"
+  },
+  "calibration": {
+    "status": "SIMULATION_NOT_BACKTESTED",
+    "constant_parameters_are_policy_choices": true,
+    "dynamic_values_are_derived_from_existing_data": true,
+    "definition_hash": "f34ff76d5548b33126dd4bc2c0e379abfb5a0c0529865eedaaf33d5024c67755",
+    "max_review_attempts": 3
+  },
+  "policy_hash": "db2db605ec9fa928b356d1e77ae6f50d4e51dea962c7ac50c2fda5bdc8d61e9d"
+}

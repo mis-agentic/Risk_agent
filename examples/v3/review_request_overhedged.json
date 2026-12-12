@@ -1,0 +1,244 @@
+{
+  "contract_version": "3.0",
+  "case_id": "ASTER-V3-DEMO",
+  "policy_bundle_id": "policy-6d5e6d6b12454dc185e501fe52a9fed2",
+  "policy_hash": "db2db605ec9fa928b356d1e77ae6f50d4e51dea962c7ac50c2fda5bdc8d61e9d",
+  "company_profile_hash": "53dfb7fbc018c4649894e5cf52b4d3f31ab21c04b5e23dc8065f4de5d24060e4",
+  "erp_context": {
+    "request": {
+      "entity_ids": [
+        "TW01"
+      ],
+      "as_of_date": "2026-12-12",
+      "horizon_months": 6,
+      "currencies": null,
+      "include_overdue_summary": true,
+      "scenario": "fixture_only"
+    },
+    "idempotency_key": "v3-demo-erp-full",
+    "report": {
+      "schema_version": "1.0.0",
+      "run_id": "7d9a9ec8-5961-44c7-9891-396b3837d7b5",
+      "status": "COMPLETED",
+      "validation_status": "PASSED",
+      "as_of_date": "2026-12-12",
+      "generated_at": "2026-12-12T02:00:00Z",
+      "horizon_months": 6,
+      "existing_hedges_included": false,
+      "exposures": [
+        {
+          "entity_id": "TW01",
+          "functional_currency": "TWD",
+          "currency": "USD",
+          "period": "2027-01",
+          "ar_open": "1200000.0000",
+          "ap_open": "800000.0000",
+          "net_exposure": "400000.0000",
+          "direction": "NET_INFLOW",
+          "source_ar_count": 8,
+          "source_ap_count": 8
+        },
+        {
+          "entity_id": "TW01",
+          "functional_currency": "TWD",
+          "currency": "EUR",
+          "period": "2027-01",
+          "ar_open": "100000.0000",
+          "ap_open": "300000.0000",
+          "net_exposure": "-200000.0000",
+          "direction": "NET_OUTFLOW",
+          "source_ar_count": 8,
+          "source_ap_count": 8
+        },
+        {
+          "entity_id": "TW01",
+          "functional_currency": "TWD",
+          "currency": "JPY",
+          "period": "2027-01",
+          "ar_open": "9000000.0000",
+          "ap_open": "4000000.0000",
+          "net_exposure": "5000000.0000",
+          "direction": "NET_INFLOW",
+          "source_ar_count": 8,
+          "source_ap_count": 8
+        }
+      ],
+      "overdue_summary": [],
+      "data_quality_issues": [],
+      "provenance": {
+        "source_system": "PINNED_SYNTHETIC_RISK_V3_NOT_LIVE_ERP",
+        "data_version": "risk-v3-fixture-1",
+        "input_hash": "sha256:279df6f412af58cfe97a23b1dc5dfb8fe882d201c94c517ea832e4cedb2a210a",
+        "source_entity_count": 1,
+        "source_ar_count": 24,
+        "source_ap_count": 24,
+        "source_allocation_count": 0
+      }
+    }
+  },
+  "market": {
+    "snapshot_id": "SIM-TWD-V3-20261212",
+    "as_of": "2026-12-12T02:00:00Z",
+    "quote_convention": "TWD_PER_FOREIGN",
+    "quotes": [
+      {
+        "currency": "USD",
+        "spot_twd": "32.0000",
+        "forward_rates": [
+          {
+            "period": "2027-01",
+            "rate_twd": "32.0000"
+          }
+        ]
+      },
+      {
+        "currency": "EUR",
+        "spot_twd": "35.0000",
+        "forward_rates": [
+          {
+            "period": "2027-01",
+            "rate_twd": "35.0000"
+          }
+        ]
+      },
+      {
+        "currency": "JPY",
+        "spot_twd": "0.2200",
+        "forward_rates": [
+          {
+            "period": "2027-01",
+            "rate_twd": "0.2200"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "kind": "SYNTHETIC_DEMO",
+      "reference": "Risk v3 fixed educational FX fixture"
+    }
+  },
+  "inventory": {
+    "as_of": "2026-12-12T02:00:00Z",
+    "completeness": "CONFIRMED_COMPLETE",
+    "cash_scope": "EXCLUDED",
+    "existing_hedges": [],
+    "source": {
+      "kind": "SYNTHETIC_DEMO",
+      "reference": "Explicitly confirmed empty demo inventory"
+    }
+  },
+  "proposal": {
+    "proposal_id": "proposal-v3-demo",
+    "version": 1,
+    "solve_status": "FEASIBLE",
+    "market_snapshot_id": "SIM-TWD-V3-20261212",
+    "legs": [
+      {
+        "trade_id": "NEW-USD-0",
+        "exposure_key": "TW01|2027-01|USD",
+        "product": "deliverable_forward",
+        "currency": "USD",
+        "period": "2027-01",
+        "direction": "SELL_FOREIGN",
+        "notional": "180000.0000",
+        "forward_rate_twd": "32.0000",
+        "fee_twd": "500.0000",
+        "counterparty_id": "BANK_TW_A_DEMO"
+      },
+      {
+        "trade_id": "NEW-USD-1",
+        "exposure_key": "TW01|2027-01|USD",
+        "product": "deliverable_forward",
+        "currency": "USD",
+        "period": "2027-01",
+        "direction": "SELL_FOREIGN",
+        "notional": "180000.0000",
+        "forward_rate_twd": "32.0000",
+        "fee_twd": "500.0000",
+        "counterparty_id": "BANK_TW_B_DEMO"
+      },
+      {
+        "trade_id": "NEW-EUR-0",
+        "exposure_key": "TW01|2027-01|EUR",
+        "product": "deliverable_forward",
+        "currency": "EUR",
+        "period": "2027-01",
+        "direction": "BUY_FOREIGN",
+        "notional": "90000.0000",
+        "forward_rate_twd": "35.0000",
+        "fee_twd": "500.0000",
+        "counterparty_id": "BANK_TW_A_DEMO"
+      },
+      {
+        "trade_id": "NEW-EUR-1",
+        "exposure_key": "TW01|2027-01|EUR",
+        "product": "deliverable_forward",
+        "currency": "EUR",
+        "period": "2027-01",
+        "direction": "BUY_FOREIGN",
+        "notional": "90000.0000",
+        "forward_rate_twd": "35.0000",
+        "fee_twd": "500.0000",
+        "counterparty_id": "BANK_TW_B_DEMO"
+      },
+      {
+        "trade_id": "NEW-JPY-0",
+        "exposure_key": "TW01|2027-01|JPY",
+        "product": "deliverable_forward",
+        "currency": "JPY",
+        "period": "2027-01",
+        "direction": "SELL_FOREIGN",
+        "notional": "2250000.0000",
+        "forward_rate_twd": "0.2200",
+        "fee_twd": "500.0000",
+        "counterparty_id": "BANK_TW_A_DEMO"
+      },
+      {
+        "trade_id": "NEW-JPY-1",
+        "exposure_key": "TW01|2027-01|JPY",
+        "product": "deliverable_forward",
+        "currency": "JPY",
+        "period": "2027-01",
+        "direction": "SELL_FOREIGN",
+        "notional": "2250000.0000",
+        "forward_rate_twd": "0.2200",
+        "fee_twd": "500.0000",
+        "counterparty_id": "BANK_TW_B_DEMO"
+      }
+    ],
+    "conflict_rule_ids": []
+  },
+  "governance_evidence": {
+    "policy_approval_ref": "DEMO-policy_approval_ref",
+    "procedure_ref": "DEMO-procedure_ref",
+    "liquidity_review_ref": "DEMO-liquidity_review_ref",
+    "reporting_plan_ref": "DEMO-reporting_plan_ref",
+    "register_ref": "DEMO-register_ref",
+    "valuation_schedule_ref": "DEMO-valuation_schedule_ref",
+    "hedging_reviews_per_month": 2,
+    "personnel": {
+      "trader": {
+        "actor_id": "trader-demo",
+        "department": "TREASURY"
+      },
+      "confirmer": {
+        "actor_id": "confirmer-demo",
+        "department": "TREASURY"
+      },
+      "settler": {
+        "actor_id": "settler-demo",
+        "department": "TREASURY"
+      },
+      "risk_reviewer": {
+        "actor_id": "risk_reviewer-demo",
+        "department": "RISK"
+      }
+    },
+    "supervision_ref": "DEMO-supervision",
+    "audit_plan_ref": "DEMO-audit"
+  },
+  "calculated_metrics": {
+    "note": "demo suggestion, not trusted by Risk"
+  },
+  "context_hash": "f1d14824962a36a40bcf620a7027a74f12df4369b8e0b5154083437ce33a5b68"
+}
