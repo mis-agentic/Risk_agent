@@ -3,35 +3,44 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# Schema 的識別命名空間，不是實際部署中的 HTTP 服務。
 BASE = "https://risk-agent.local/schemas/"
 
 
 def save(name, data):
+    """將生成的 Schema 或範例寫入專案相對路徑，建立目錄並覆寫原檔。"""
     path = ROOT / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def obj(properties, required=None):
+    """建立物件 Schema；預設所有屬性必填，並拒絕未宣告欄位。"""
     return {"type": "object", "properties": properties, "required": list(properties) if required is None else required, "additionalProperties": False}
 
 
 def array(items, **extra):
+    """建立陣列 Schema，items 指定元素格式，extra 可設定筆數或唯一性。"""
     return {"type": "array", "items": items, **extra}
 
 
 def enum(*items):
+    """將允許值整理成 enum Schema，供狀態、方向或商品類型等欄位使用。"""
     return {"enum": list(items)}
 
 
 def ref(name):
+    """產生指向 common.json 共用定義的 $ref；網址是識別值，執行時本地解析。"""
     return {"$ref": BASE + "common.json#/$defs/" + name}
 
 
 def schema(name, body):
+    """為 Schema 主體加入 Draft 2020-12 宣告與穩定的本地註冊識別值。"""
     return {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": BASE + name + ".json", **body}
 
 
+# 以下在執行腳本時直接生成檔案，會覆寫既有 Schema 與部分範例。
+# 修改欄位後還需執行 build_examples.py，更新互相綁定的範例雜湊。
 text = {"type": "string", "minLength": 1}
 currency = {"type": "string", "pattern": "^[A-Z]{3}$"}
 timestamp = {"type": "string", "format": "date-time", "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$"}

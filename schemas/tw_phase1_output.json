@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://risk-agent.local/schemas/tw_phase1_output.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "PREPARED",
+        "NEEDS_DATA",
+        "HUMAN_REVIEW"
+      ]
+    },
+    "constraint_bundle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "policy_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "constraints": {
+      "anyOf": [
+        {
+          "$ref": "https://risk-agent.local/schemas/tw_common.json#/$defs/constraints"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "optimization_inputs": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "market": {
+              "$ref": "https://risk-agent.local/schemas/tw_phase1_input.json#/properties/market"
+            },
+            "existing_hedges": {
+              "type": "array",
+              "items": {
+                "$ref": "https://risk-agent.local/schemas/tw_common.json#/$defs/leg"
+              }
+            },
+            "erp_provenance": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "market",
+            "existing_hedges",
+            "erp_provenance"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "https://risk-agent.local/schemas/tw_common.json#/$defs/check"
+      }
+    },
+    "source_run_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "regulatory_obligations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://risk-agent.local/schemas/tw_common.json#/$defs/obligation"
+      }
+    },
+    "next_action": {
+      "enum": [
+        "OPTIMIZE",
+        "REFRESH_INPUT",
+        "ESCALATE"
+      ]
+    },
+    "execution_allowed": {
+      "const": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "case_id",
+    "status",
+    "constraint_bundle_id",
+    "context_hash",
+    "policy_version",
+    "policy_hash",
+    "created_at",
+    "valid_until",
+    "constraints",
+    "optimization_inputs",
+    "checks",
+    "source_run_id",
+    "regulatory_obligations",
+    "next_action",
+    "execution_allowed"
+  ],
+  "additionalProperties": false
+}

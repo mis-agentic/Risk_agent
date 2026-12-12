@@ -1,0 +1,110 @@
+{
+  "schema_version": "2.0",
+  "case_id": "ASTER-TW-001",
+  "mode": "DEMO",
+  "entity": {
+    "entity_id": "TW01",
+    "name": "Aster Electronics 模擬公司",
+    "jurisdiction": "TW",
+    "functional_currency": "TWD",
+    "is_public_company": true
+  },
+  "erp_report": {
+    "schema_version": "1.0.0",
+    "run_id": "7d9a9ec8-5961-44c7-9891-396b3837d7b5",
+    "status": "COMPLETED",
+    "validation_status": "PASSED",
+    "as_of_date": "2026-12-01",
+    "generated_at": "2026-12-01T02:00:00Z",
+    "horizon_months": 6,
+    "existing_hedges_included": false,
+    "exposures": [
+      {
+        "entity_id": "TW01",
+        "functional_currency": "TWD",
+        "currency": "USD",
+        "period": "2027-01",
+        "ar_open": "1200000.0000",
+        "ap_open": "800000.0000",
+        "net_exposure": "400000.0000",
+        "direction": "NET_INFLOW",
+        "source_ar_count": 8,
+        "source_ap_count": 8
+      },
+      {
+        "entity_id": "TW01",
+        "functional_currency": "TWD",
+        "currency": "EUR",
+        "period": "2027-01",
+        "ar_open": "100000.0000",
+        "ap_open": "300000.0000",
+        "net_exposure": "-200000.0000",
+        "direction": "NET_OUTFLOW",
+        "source_ar_count": 8,
+        "source_ap_count": 8
+      },
+      {
+        "entity_id": "TW01",
+        "functional_currency": "TWD",
+        "currency": "JPY",
+        "period": "2027-01",
+        "ar_open": "9000000.0000",
+        "ap_open": "4000000.0000",
+        "net_exposure": "5000000.0000",
+        "direction": "NET_INFLOW",
+        "source_ar_count": 8,
+        "source_ap_count": 8
+      }
+    ],
+    "overdue_summary": [],
+    "data_quality_issues": [],
+    "provenance": {
+      "source_system": "DEMO_SYNTHETIC_TW_V2_NOT_ACTUAL_ERP_RUN",
+      "data_version": "tw-fixture-v2",
+      "input_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  "inventory": {
+    "as_of": "2026-12-01T02:00:00Z",
+    "completeness": "CONFIRMED_COMPLETE",
+    "cash_scope": "EXCLUDED",
+    "existing_hedges": []
+  },
+  "market": {
+    "snapshot_id": "SIM-TWD-20261201",
+    "as_of": "2026-12-01T02:00:00Z",
+    "quote_convention": "TWD_PER_FOREIGN",
+    "quotes": [
+      {
+        "currency": "USD",
+        "spot_twd": "32.0000",
+        "forward_rates": [
+          {
+            "period": "2027-01",
+            "rate_twd": "32.0000"
+          }
+        ]
+      },
+      {
+        "currency": "EUR",
+        "spot_twd": "35.0000",
+        "forward_rates": [
+          {
+            "period": "2027-01",
+            "rate_twd": "35.0000"
+          }
+        ]
+      },
+      {
+        "currency": "JPY",
+        "spot_twd": "0.2200",
+        "forward_rates": [
+          {
+            "period": "2027-01",
+            "rate_twd": "0.2200"
+          }
+        ]
+      }
+    ]
+  }
+}

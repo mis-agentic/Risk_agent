@@ -1,0 +1,190 @@
+{
+  "schema_version": "2.0",
+  "case_id": "ASTER-TW-001",
+  "review_id": "twreview-5ab0b991e6be049d1da749b039ce5aadc84d01c276eff30bac393fe9e250ea64",
+  "proposal_id": "TW-PROPOSAL-001",
+  "proposal_version": 1,
+  "decision": "REVISE",
+  "evaluated_at": "2026-12-01T02:01:00Z",
+  "valid_until": "2026-12-01T02:15:00+00:00",
+  "review_attempt": 1,
+  "policy_version": "TW-DEMO-2026-12-v2",
+  "proposal_hash": "166bb83ca299929811ac46e5c57b9f12257dd2b25265915bcc40b9c441ea527b",
+  "export_allowed": false,
+  "execution_allowed": false,
+  "authorization_scope": "DEMO_PROPOSAL_FILE_ONLY",
+  "evidence_level": "SELF_ATTESTED_DEMO",
+  "approved_payload_sha256": null,
+  "export_payload": null,
+  "metrics": {
+    "baseline_exposure_twd": "20900000.0000",
+    "residual_by_currency_twd": {
+      "USD": "12800000.0000",
+      "EUR": "7000000.0000",
+      "JPY": "1100000.0000"
+    },
+    "total_residual_twd": "20900000.0000",
+    "worst_stress_loss_twd": "2090000.0000",
+    "scenarios": [
+      {
+        "shocks": {
+          "EUR": "-0.10",
+          "JPY": "-0.10",
+          "USD": "-0.10"
+        },
+        "loss_twd": "690000.0000"
+      },
+      {
+        "shocks": {
+          "EUR": "-0.10",
+          "JPY": "-0.10",
+          "USD": "0.10"
+        },
+        "loss_twd": "0.0000"
+      },
+      {
+        "shocks": {
+          "EUR": "-0.10",
+          "JPY": "0.10",
+          "USD": "-0.10"
+        },
+        "loss_twd": "470000.0000"
+      },
+      {
+        "shocks": {
+          "EUR": "-0.10",
+          "JPY": "0.10",
+          "USD": "0.10"
+        },
+        "loss_twd": "0.0000"
+      },
+      {
+        "shocks": {
+          "EUR": "0.10",
+          "JPY": "-0.10",
+          "USD": "-0.10"
+        },
+        "loss_twd": "2090000.0000"
+      },
+      {
+        "shocks": {
+          "EUR": "0.10",
+          "JPY": "-0.10",
+          "USD": "0.10"
+        },
+        "loss_twd": "0.0000"
+      },
+      {
+        "shocks": {
+          "EUR": "0.10",
+          "JPY": "0.10",
+          "USD": "-0.10"
+        },
+        "loss_twd": "1870000.0000"
+      },
+      {
+        "shocks": {
+          "EUR": "0.10",
+          "JPY": "0.10",
+          "USD": "0.10"
+        },
+        "loss_twd": "0.0000"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "code": "CURRENCY_RESIDUAL",
+      "status": "REVISE",
+      "owner": "OPTIMIZATION",
+      "message": "USD 未避險貢獻超限（分母固定為原始總曝險）",
+      "actual": "12800000.0000",
+      "limit": "7315000.0000",
+      "source_ids": []
+    },
+    {
+      "code": "CURRENCY_RESIDUAL",
+      "status": "REVISE",
+      "owner": "OPTIMIZATION",
+      "message": "EUR 未避險貢獻超限（分母固定為原始總曝險）",
+      "actual": "7000000.0000",
+      "limit": "5225000.0000",
+      "source_ids": []
+    },
+    {
+      "code": "TOTAL_RESIDUAL",
+      "status": "REVISE",
+      "owner": "OPTIMIZATION",
+      "message": "整體剩餘曝險超限",
+      "actual": "20900000.0000",
+      "limit": "8360000.0000",
+      "source_ids": []
+    },
+    {
+      "code": "STRESS_LOSS",
+      "status": "REVISE",
+      "owner": "OPTIMIZATION",
+      "message": "模擬到期壓力損失上限；不是實際損失、VaR 或法定比例",
+      "actual": "2090000.0000",
+      "limit": "1045000.0000",
+      "source_ids": []
+    },
+    {
+      "code": "SINGLE_CONTRACT_LOSS",
+      "status": "PASS",
+      "owner": "RISK",
+      "message": "模擬到期壓力損失上限；不是實際損失、VaR 或法定比例",
+      "actual": "0.0000",
+      "limit": "836000.0000",
+      "source_ids": []
+    },
+    {
+      "code": "DERIVATIVE_BOOK_LOSS",
+      "status": "PASS",
+      "owner": "RISK",
+      "message": "模擬到期壓力損失上限；不是實際損失、VaR 或法定比例",
+      "actual": "0.0000",
+      "limit": "2508000.0000",
+      "source_ids": []
+    }
+  ],
+  "regulatory_obligations": [
+    {
+      "rule_id": "TW_FSC_DERIVATIVE_CONTROLS",
+      "source_id": "tw_fsc_derivatives",
+      "classification": "LAW_CONDITIONAL",
+      "applies_when": "臺灣公開發行公司從事衍生性商品交易",
+      "requirement": "訂定商品、契約總額及損失限額；職務分離、獨立監督、定期評估與備查紀錄",
+      "stage": "PRE_EXPORT",
+      "automated_scope": "僅檢查模擬內控參照與職務配置，不能證明真實董事會核准或全面合規"
+    },
+    {
+      "rule_id": "TW_CBC_DECLARATION",
+      "source_id": "tw_cbc_declaration",
+      "classification": "LAW_CONDITIONAL",
+      "applies_when": "實際外匯收支／交易觸發申報範圍",
+      "requirement": "新臺幣五十萬元以上等值的適用交易須依規定申報；實際交易分類與文件交銀行確認",
+      "stage": "SETTLEMENT_OR_ONGOING",
+      "automated_scope": "本次只是方案檔案匯出，不申報、不以遠期名目本金自動判定結匯義務"
+    },
+    {
+      "rule_id": "TW_CBC_ANNUAL_REVIEW",
+      "source_id": "tw_cbc_annual",
+      "classification": "LAW_CONDITIONAL",
+      "applies_when": "屬公司年度累積結匯額度計入項目的實際結購或結售",
+      "requirement": "公司行號年度額度為一億美元，超過須依適用規定申請；貿易等另有規則，不是禁止持有外幣上限",
+      "stage": "SETTLEMENT_OR_ONGOING",
+      "automated_scope": "未取得分類、年度結購／結售紀錄與銀行確認前不自動計算；非本匯出閘門的硬性名目本金上限"
+    },
+    {
+      "rule_id": "TW_TAX_ACCOUNTING",
+      "source_id": "tw_mof",
+      "classification": "LAW_CONDITIONAL",
+      "applies_when": "實際交易的稅務與財報處理",
+      "requirement": "依公司身分與會計框架另行確認外幣與衍生品處理",
+      "stage": "SETTLEMENT_OR_ONGOING",
+      "automated_scope": "未實作稅額與避險會計判斷，不沿用美國 IRS／US GAAP 規則"
+    }
+  ],
+  "next_action": "REOPTIMIZE"
+}

@@ -1,63 +1,36 @@
-# 線上資源與接入清單
+# 臺灣規範與校準來源
 
-整理日期：2026-11-23（Asia/Taipei）。本表是資料來源登錄與研究計畫，不是對 NVIDIA 任一真實交易的法律結論。機器可讀版本：`config/sources.json`。
+確認日期：2026-12-01（Asia/Taipei）。數值內規與法律分開；config/sources.json 是目前來源目錄，舊美國來源封存於 legacy_us_sources.json，IRS、CFTC、US GAAP 不是目前臺灣規則。
 
-「入口確認」表示官方網站或官方文件能被網頁工具辨識；不代表端點已從本機串接、所有版本均已下載或資料已涵蓋全部義務。
+## 官方來源
 
-## 美國與公司資訊
+| 來源 | 用途與適用性 |
+|---|---|
+| [金管會公開發行公司取得或處分資產處理準則](https://law.fsc.gov.tw/LawContent.aspx?id=FL021987) | 第19–22條的交易程序、契約與損失限額、職務分離、監督、評估與備查。公開發行公司條件式適用；不是法定35/25/15%來源。 |
+| [金管會法規開放資料](https://law.fsc.gov.tw/opendata/index.html) | 後續更新發現入口，尚未自動同步／啟用規則。 |
+| [央行外匯收支或交易申報辦法入口](https://www.cbc.gov.tw/tw/cp-378-135039-95980-1.html) | 實際外匯交易的申報與文件要求。 |
+| [管理外匯條例第6-1條](https://law.banking.gov.tw/Chi/FLAW/FLAWDOC01.aspx?lno=6-1&lsid=FL006404) | 新臺幣50萬元以上等值申報義務的法律依據；分類及銀行作業仍須確認。 |
+| [央行資金匯出入說明](https://www.cbc.gov.tw/tw/cp-2148-101135-49647-1.html) | 現行公司行號每年累積結匯一億美元等說明；適用項目需分類，非所有貿易款全算。 |
+| [113年調高額度公告](https://www.cbc.gov.tw/tw/cp-432-178539-47467-1.html) | 與舊法條文字五千萬比對時保留後續調整及生效日，不能只讀舊PDF。 |
+| [臺灣銀行牌告匯率](https://rate.bot.com.tw/xrt/) | 即期／歷史資料候選；牌告不是實際成交價。本版尚未抓歷史波動率或使用即時報價。 |
+| [財政部主管法規](https://law-out.mof.gov.tw/LawCategoryMain.aspx?CategoryID=0115) | 稅務資料發現；未實作稅率、稅額或避險會計。 |
+| [FX Global Code](https://www.newyorkfed.org/fxc/fx-global-code) | 自願良好實務，不是全球強制法律；跨境交易要另判斷當地規範。 |
 
-| ID | 官方資源 | 使用方式 | 本版狀態 |
-|---|---|---|---|
-| sec_submissions | [SEC API 文件](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)；[NVIDIA 索引 JSON](https://data.sec.gov/submissions/CIK0001045810.json) | 取得 CIK 0001045810 的申報索引；再下載特定 10-K／10-Q 文件。索引不是 ERP 明細 | JSON 已由網頁工具讀取；本地下載器已實作，尚未以使用者真實 User-Agent 進行線上整合測試 |
-| nvidia_ir | [NVIDIA Financial Reports](https://investor.nvidia.com/financial-info/financial-reports/default.aspx) | 選定財報版本，研究外匯風險、衍生品附註與會計政策 | 官方入口已確認；尚未自動解析 |
-| federal_register | [Federal Register API](https://www.federalregister.gov/developers/documentation/api/v1) | 發現公告與修法，保留文件類型、生效資訊及官方版本連結 | 文件入口確認；尚未接 API |
-| ecfr | [eCFR API](https://www.ecfr.gov/developers/documentation/api/v1) | 取得法規文本與版本資訊；確認日期及資料性質 | 文件入口確認；尚未接 API |
-| cftc | [CFTC FX 商品處理參考函件](https://www.cftc.gov/csl/25-10/download) | 研究實物交割遠期、換匯、NDF 與選擇權的分類差異，再回查法規依據 | 官方文件已找到；不是完整規則庫，未實作適用性引擎 |
-| ofac | [OFAC Sanctions List Service](https://ofac.treasury.gov/sanctions-list-service) | 取得結構化制裁名單；後續加入實體辨識、適用方案與持有關係檢查 | 入口確認；下載／篩查尚未接入 |
-| tax_cfr | [官方 2025 年版 26 CFR 1.1221-2](https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol13/xhtml/CFR-2025-title26-vol13-sec1-1221-2.html) | 研究避險辨識與紀錄要求；先確認交易稅務分類及現行版本 | 歷史版本已找到；未實作，不能直接將此條全部套到 FX |
-| irs | [IRS Internal Revenue Bulletin](https://www.irs.gov/irb) | 追蹤正式稅務公告；依選定議題解析 | 官方入口確認；未接入 |
-| fasb | [FASB Standards](https://www.fasb.org/standards)；[Codification](https://asc.fasb.org/) | 研究 US GAAP／ASC 815 及相關規範，保留具體段落與版本 | 來源確認；需依存取條款人工或授權匯入，未建立全文 API |
+本次只完成來源確認與有限控制映射，不是全面法規／稅制審查。download可保存原文，仍標記UNVERIFIED，無自動排程或規則發布。真實法律身分、證據效力及國外適用性均需另確認。
 
-SEC 的公開資料 API 與 EDGAR 申報提交 API 是不同服務。此專案只讀取公開資料，無申報或交易權限。下載前依 [SEC Developer Resources](https://www.sec.gov/about/developer-resources) 設定識別資訊與存取節奏。
+## 門檻推導與限制
 
-## 國際／海外
+config/tw_policy_rationale.json完整保存每個數字的理由：
+- 分母D0依ERP可取得的法人／月份／幣別淨額絕對值換成TWD。
+- 美元35%、歐元25%、日圓15%為內部剩餘風險預算的教學偏好，不代表用歷史資料證明日圓一定最危險。
+- 全部剩餘40%，搭配每幣別±10%壓力，名目損失預算約4%；另留1%價差／費用緩衝，設定5%組合限額。
+- 每桶避險90%；即使全為日圓，15%剩餘上限需要85%避險，仍有可行範圍。
+- 單銀行60%用於分散，單合約30%用於避免過大單筆；不是監理資本比率。
+- 單合約／商品組合損失4%／12%、費用1%均為示範預算，需真實報價及承受度校準。
 
-| ID | 官方資源 | 使用方式 | 邊界 |
-|---|---|---|---|
-| esma_emir | [ESMA EMIR Reporting](https://www.esma.europa.eu/data-reporting/emir-reporting) | 涉及歐盟法人、對手或其他跨境條件時，評估義務與責任分配 | 未實作；EUR 幣別本身不是觸發依據 |
-| fx_global_code | [FX Global Code](https://www.newyorkfed.org/fxc/fx-global-code) | 將相關治理、交易與交割實務納入公司控制設計 | 本身不創設法律或監理義務；不可標記為全球強制法 |
+沒有實際baseline全窗口／歷史匯率回測，不能宣稱門檻最適、業界通用或法律要求。下一步應取得至少一年匯率與實際部位，檢驗歷史／壓力損失及保證金需求，再經公司核准發布新版本。
 
-其他地區（例如英國、新加坡、臺灣）先作人工適用性觸發。確認案例真的包含該地法人或相關交易條件後，再加入當地主管機關資料；本版未宣稱覆蓋所有海外地區。
+## 實際交易與方案匯出的區別
 
-## 匯入與規則生命週期
-
-```text
-官方 API / 頁面 / 文件
-  → 原始快照：source_id、URL、抓取時間、SHA-256、檔案位置
-  → 解析與候選條件：條號、範圍、發布日、生效日、例外、證據段落
-  → 適用性及內容確認
-  → 正式版本
-  → 第一階段限制／第二階段檢查
-```
-
-此版只有第一個來源下載入口及原始快照存檔已實作。候選擷取、核准介面、正式法律規則發布、定時更新均待接入；不可將下載成功標記成法律審查通過。
-
-來源衝突或未知時保留原文及歧義，轉人工覆核。不要只依 LLM 信心分數啟用規則。稅務例子尤其要注意 §1.1221-2 與 section 988 的協調條款，不能把前者的辨識時限寫成全部外匯交易的通則。
-
-## RAG 實作順序
-
-1. 先用小量文件與關鍵字檢索。`LocalTextRetriever` 是獨立工具入口，不會自動影響審查。
-2. 再加入條文切分及 metadata：jurisdiction、entity_scope、product_scope、effective_from/to、status、source_id、section、version。
-3. 擴充向量與關鍵字混合檢索，保留定義、例外與交叉引用；不同語言亦需對應。
-4. 讓 LLM 以證據生成解釋或候選規則；最終數值限制由已確認規則庫供應。
-
-RAG 可採關鍵字、語意、向量或混合索引，不必一開始建向量庫。[Microsoft 官方 RAG 文件](https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation?view=foundry-classic)
-
-## 更新節奏（專案建議，不是法定頻率）
-
-- 公司申報索引、Federal Register、eCFR：每日或展示時手動更新。
-- 模擬內規：核准變更後發布新版本，不覆寫舊版本。
-- 制裁資料：執行前及名單更新時重新確認；正式頻率由合規設計決定。
-- 會計與海外要求：有新版本或案件範圍變更時檢查。
-
-目前沒有建立自動排程；來源刷新失敗不得用模型記憶補造，應記錄錯誤、資料時間與待處理狀態。
+檔案匯出不等於新臺幣結匯。央行申報與年度額度需以實際交易、分類、方向、年度及銀行確認判斷，不能把遠期本金當成累積結匯總額。公開發行公司的持續評價及公告義務也不是一次匯出審查就完成。
+本版僅檢查模擬參照存在、角色與預定評估次數，不能認證真實董事會核准、證據真偽或已完成所有申報。

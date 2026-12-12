@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://risk-agent.local/schemas/tw_policy.json",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "const": "APPROVED_DEMO"
+    },
+    "jurisdiction": {
+      "const": "TW"
+    },
+    "functional_currency": {
+      "const": "TWD"
+    },
+    "effective_from": {
+      "type": "string",
+      "format": "date"
+    },
+    "effective_to": {
+      "type": "string",
+      "format": "date"
+    },
+    "max_hedge_ratio": {
+      "type": "string",
+      "pattern": "^0\\.[0-9]{1,4}$"
+    },
+    "max_total_residual_ratio": {
+      "type": "string",
+      "pattern": "^0\\.[0-9]{1,4}$"
+    },
+    "max_stress_loss_ratio": {
+      "type": "string",
+      "pattern": "^0\\.[0-9]{1,4}$"
+    },
+    "max_single_contract_ratio": {
+      "type": "string",
+      "pattern": "^0\\.[0-9]{1,4}$"
+    },
+    "max_counterparty_share": {
+      "type": "string",
+      "pattern": "^0\\.[0-9]{1,4}$"
+    },
+    "max_contract_loss_ratio": {
+      "type": "string",
+      "pattern": "^0\\.[0-9]{1,4}$"
+    },
+    "max_derivative_loss_ratio": {
+      "type": "string",
+      "pattern": "^0\\.[0-9]{1,4}$"
+    },
+    "max_fee_ratio": {
+      "type": "string",
+      "pattern": "^0\\.[0-9]{1,4}$"
+    },
+    "currency_residual_caps": {
+      "type": "object",
+      "properties": {
+        "USD": {
+          "type": "string",
+          "pattern": "^0\\.[0-9]{1,4}$"
+        },
+        "EUR": {
+          "type": "string",
+          "pattern": "^0\\.[0-9]{1,4}$"
+        },
+        "JPY": {
+          "type": "string",
+          "pattern": "^0\\.[0-9]{1,4}$"
+        }
+      },
+      "required": [
+        "USD",
+        "EUR",
+        "JPY"
+      ],
+      "additionalProperties": false
+    },
+    "approved_counterparties": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 2,
+      "uniqueItems": true
+    },
+    "spot_shocks": {
+      "const": [
+        "-0.10",
+        "0.10"
+      ]
+    },
+    "max_erp_age_days": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_market_age_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_context_age_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "bundle_ttl_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_review_attempts": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "regulatory_obligations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://risk-agent.local/schemas/tw_common.json#/$defs/obligation"
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitations": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "method",
+        "limitations",
+        "source_ids"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "status",
+    "jurisdiction",
+    "functional_currency",
+    "effective_from",
+    "effective_to",
+    "max_hedge_ratio",
+    "max_total_residual_ratio",
+    "max_stress_loss_ratio",
+    "max_single_contract_ratio",
+    "max_counterparty_share",
+    "max_contract_loss_ratio",
+    "max_derivative_loss_ratio",
+    "max_fee_ratio",
+    "currency_residual_caps",
+    "approved_counterparties",
+    "spot_shocks",
+    "max_erp_age_days",
+    "max_market_age_seconds",
+    "max_context_age_seconds",
+    "bundle_ttl_seconds",
+    "max_review_attempts",
+    "regulatory_obligations",
+    "calibration"
+  ],
+  "additionalProperties": false
+}

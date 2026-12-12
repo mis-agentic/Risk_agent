@@ -1,0 +1,726 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://risk-agent.local/schemas/tw_common.json",
+  "$defs": {
+    "leg": {
+      "type": "object",
+      "properties": {
+        "trade_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exposure_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product": {
+          "enum": [
+            "deliverable_forward"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "period": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+        },
+        "direction": {
+          "enum": [
+            "BUY_FOREIGN",
+            "SELL_FOREIGN"
+          ]
+        },
+        "notional": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$",
+          "not": {
+            "const": "0.0000"
+          }
+        },
+        "forward_rate_twd": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,7})\\.[0-9]{1,8}$",
+          "not": {
+            "pattern": "^0\\.0+$"
+          }
+        },
+        "fee_twd": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+        },
+        "counterparty_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "trade_id",
+        "exposure_key",
+        "product",
+        "currency",
+        "period",
+        "direction",
+        "notional",
+        "forward_rate_twd",
+        "fee_twd",
+        "counterparty_id"
+      ],
+      "additionalProperties": false
+    },
+    "check": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "REVISE",
+            "NEEDS_DATA",
+            "HUMAN_REVIEW"
+          ]
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actual": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "code",
+        "status",
+        "owner",
+        "message",
+        "actual",
+        "limit",
+        "source_ids"
+      ],
+      "additionalProperties": false
+    },
+    "proposal": {
+      "type": "object",
+      "properties": {
+        "proposal_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "market_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "legs": {
+          "type": "array",
+          "items": {
+            "$ref": "https://risk-agent.local/schemas/tw_common.json#/$defs/leg"
+          },
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "proposal_id",
+        "version",
+        "market_snapshot_id",
+        "legs"
+      ],
+      "additionalProperties": false
+    },
+    "obligation": {
+      "type": "object",
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "classification": {
+          "enum": [
+            "LAW_CONDITIONAL",
+            "INTERNAL_POLICY",
+            "GOOD_PRACTICE"
+          ]
+        },
+        "applies_when": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requirement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "enum": [
+            "PRE_EXPORT",
+            "SETTLEMENT_OR_ONGOING"
+          ]
+        },
+        "automated_scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "rule_id",
+        "source_id",
+        "classification",
+        "applies_when",
+        "requirement",
+        "stage",
+        "automated_scope"
+      ],
+      "additionalProperties": false
+    },
+    "erp_report": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "run_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "enum": [
+            "COMPLETED",
+            "PARTIAL",
+            "FAILED"
+          ]
+        },
+        "validation_status": {
+          "enum": [
+            "PASSED",
+            "WARNINGS",
+            "FAILED"
+          ]
+        },
+        "as_of_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "horizon_months": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 6
+        },
+        "existing_hedges_included": {
+          "type": "boolean"
+        },
+        "exposures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entity_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "functional_currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "period": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+              },
+              "ar_open": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+              },
+              "ap_open": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+              },
+              "net_exposure": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+              },
+              "direction": {
+                "enum": [
+                  "NET_INFLOW",
+                  "NET_OUTFLOW",
+                  "BALANCED"
+                ]
+              }
+            },
+            "required": [
+              "entity_id",
+              "functional_currency",
+              "currency",
+              "period",
+              "ar_open",
+              "ap_open",
+              "net_exposure",
+              "direction"
+            ],
+            "additionalProperties": true
+          },
+          "maxItems": 18
+        },
+        "overdue_summary": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "data_quality_issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "severity": {
+                "enum": [
+                  "INFO",
+                  "WARNING",
+                  "ERROR"
+                ]
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "severity",
+              "code",
+              "message"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "provenance": {
+          "type": "object",
+          "properties": {
+            "source_system": {
+              "type": "string",
+              "minLength": 1
+            },
+            "data_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "input_hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "source_system",
+            "data_version",
+            "input_hash"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "status",
+        "validation_status",
+        "as_of_date",
+        "generated_at",
+        "horizon_months",
+        "existing_hedges_included",
+        "exposures",
+        "overdue_summary",
+        "data_quality_issues",
+        "provenance"
+      ],
+      "additionalProperties": true
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "policy_approval_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "procedure_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "liquidity_review_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reporting_plan_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "register_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valuation_schedule_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hedging_reviews_per_month": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "personnel": {
+          "type": "object",
+          "properties": {
+            "trader": {
+              "type": "object",
+              "properties": {
+                "actor_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "department": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "actor_id",
+                "department"
+              ],
+              "additionalProperties": false
+            },
+            "confirmer": {
+              "type": "object",
+              "properties": {
+                "actor_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "department": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "actor_id",
+                "department"
+              ],
+              "additionalProperties": false
+            },
+            "settler": {
+              "type": "object",
+              "properties": {
+                "actor_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "department": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "actor_id",
+                "department"
+              ],
+              "additionalProperties": false
+            },
+            "risk_reviewer": {
+              "type": "object",
+              "properties": {
+                "actor_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "department": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "actor_id",
+                "department"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "trader",
+            "confirmer",
+            "settler",
+            "risk_reviewer"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "policy_approval_ref",
+        "procedure_ref",
+        "liquidity_review_ref",
+        "reporting_plan_ref",
+        "register_ref",
+        "valuation_schedule_ref",
+        "hedging_reviews_per_month",
+        "personnel"
+      ],
+      "additionalProperties": false
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "valuation_currency": {
+          "const": "TWD"
+        },
+        "denominator_basis": {
+          "const": "SUM_ABS_NET_BUCKETS_AT_FROZEN_SPOT"
+        },
+        "baseline_exposure_twd": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$",
+          "not": {
+            "const": "0.0000"
+          }
+        },
+        "bucket_constraints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "exposure_key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "entity_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "period": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "net_exposure": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+              },
+              "existing_notional": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+              },
+              "max_new_notional": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+              },
+              "required_direction": {
+                "enum": [
+                  "BUY_FOREIGN",
+                  "SELL_FOREIGN"
+                ]
+              }
+            },
+            "required": [
+              "exposure_key",
+              "entity_id",
+              "period",
+              "currency",
+              "net_exposure",
+              "existing_notional",
+              "max_new_notional",
+              "required_direction"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 18
+        },
+        "currency_residual_limits_twd": {
+          "type": "object",
+          "properties": {
+            "USD": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+            },
+            "EUR": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+            },
+            "JPY": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+            }
+          },
+          "required": [
+            "USD",
+            "EUR",
+            "JPY"
+          ],
+          "additionalProperties": false
+        },
+        "total_residual_limit_twd": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+        },
+        "stress_loss_limit_twd": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+        },
+        "single_contract_limit_twd": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+        },
+        "contract_loss_limit_twd": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+        },
+        "derivative_book_loss_limit_twd": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+        },
+        "fee_limit_twd": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+        },
+        "max_counterparty_share": {
+          "type": "string",
+          "pattern": "^0\\.[0-9]{1,4}$"
+        },
+        "approved_counterparties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "spot_shocks": {
+          "const": [
+            "-0.10",
+            "0.10"
+          ]
+        },
+        "scenario_method": {
+          "const": "ALL_CURRENCY_SIGN_COMBINATIONS"
+        },
+        "allowed_products": {
+          "const": [
+            "deliverable_forward"
+          ]
+        },
+        "maturity_basis": {
+          "const": "ERP_MONTH_BUCKET_NOT_BANK_ORDER"
+        }
+      },
+      "required": [
+        "valuation_currency",
+        "denominator_basis",
+        "baseline_exposure_twd",
+        "bucket_constraints",
+        "currency_residual_limits_twd",
+        "total_residual_limit_twd",
+        "stress_loss_limit_twd",
+        "single_contract_limit_twd",
+        "contract_loss_limit_twd",
+        "derivative_book_loss_limit_twd",
+        "fee_limit_twd",
+        "max_counterparty_share",
+        "approved_counterparties",
+        "spot_shocks",
+        "scenario_method",
+        "allowed_products",
+        "maturity_basis"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

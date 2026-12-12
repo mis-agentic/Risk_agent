@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://risk-agent.local/schemas/tw_phase2_input.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "constraint_bundle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "export_request": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "const": "HEDGING_PROPOSAL_FILE"
+        },
+        "format": {
+          "const": "JSON"
+        }
+      },
+      "required": [
+        "intent",
+        "format"
+      ],
+      "additionalProperties": false
+    },
+    "proposal": {
+      "$ref": "https://risk-agent.local/schemas/tw_common.json#/$defs/proposal"
+    },
+    "governance_evidence": {
+      "$ref": "https://risk-agent.local/schemas/tw_common.json#/$defs/evidence"
+    }
+  },
+  "required": [
+    "schema_version",
+    "case_id",
+    "constraint_bundle_id",
+    "context_hash",
+    "export_request",
+    "proposal",
+    "governance_evidence"
+  ],
+  "additionalProperties": false
+}

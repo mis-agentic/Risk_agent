@@ -1,0 +1,79 @@
+{
+  "version": "TW-2026-12-01-v2",
+  "classification": "INTERNAL_DEMO_POLICY_NOT_STATUTORY",
+  "calibration_status": "DESIGN_ASSUMPTIONS_NOT_BACKTESTED",
+  "data_basis": {
+    "erp_reference": "../Erp_agent/data/scenarios/aster_tw_v1.yaml",
+    "currencies": [
+      "USD",
+      "EUR",
+      "JPY"
+    ],
+    "functional_currency": "TWD",
+    "granularity": "entity/currency/month",
+    "example_origin": "三外幣合成測試組合；USD數字參考golden形狀，EUR/JPY與報價另行合成，非baseline實測"
+  },
+  "definitions": {
+    "D0": "SUM over every ERP bucket of ABS(net_exposure_i) * frozen_spot_TWD_i；同法人同窗口，跨幣別與月份不先淨額沖抵",
+    "currency_residual": "SUM over currency c buckets of ABS(ABS(net_i) - existing_hedge_i - proposed_hedge_i) * spot_i",
+    "currency_ratio": "currency_residual / D0；分母不是避險後剩餘總額，也不是營收或國家信用曝險",
+    "bank_share": "SUM hedge notional TWD for bank / SUM all scoped hedge notionals TWD"
+  },
+  "limits": [
+    {
+      "name": "USD/EUR/JPY residual contribution",
+      "values": {
+        "USD": "35%",
+        "EUR": "25%",
+        "JPY": "15%"
+      },
+      "reason": "三幣別各自的剩餘風險預算示例，美元配置較大、日圓配置較小是教學偏好，不宣稱由波動率排名推導；不限制原始帳款幣別比重。"
+    },
+    {
+      "name": "total residual",
+      "value": "40% of D0",
+      "reason": "要求至少消除60%原始名目曝險；避免只最小化成本時選擇完全不避險。"
+    },
+    {
+      "name": "bucket hedge cap",
+      "value": "90% of each ABS(net)",
+      "reason": "保留10%日期／金額變動緩衝；純單幣最嚴JPY需85%避險，仍在90%上限內，避免門檻先天互斥。"
+    },
+    {
+      "name": "portfolio stress loss",
+      "value": "5% of D0",
+      "reason": "設計關係為40%殘餘×10%壓力=4%，另留1%遠期價差／費用緩衝；遠期價格成本仍須獨立求解，並非保證所有情況可行。"
+    },
+    {
+      "name": "single contract notional",
+      "value": "30% of D0",
+      "reason": "避免單筆占組合過高；允許合理拆分合約，仍另檢查銀行總集中度。"
+    },
+    {
+      "name": "bank concentration",
+      "value": "60% of total hedge notionals TWD",
+      "reason": "使有效避險組合至少分散到兩家模擬核准銀行；非銀行監理資本或法定比率。"
+    },
+    {
+      "name": "single contract / book derivative stress loss",
+      "value": "4% / 12% of D0",
+      "reason": "另控制商品本身的情境損失，不只依賴原始曝險抵銷；均為教學設定，不是FSC數字。"
+    },
+    {
+      "name": "fees",
+      "value": "1% of D0",
+      "reason": "作為成本防呆預算，需用真實銀行報價及交易成本再調整。"
+    }
+  ],
+  "legal_distinction": [
+    "FSC第19–22條要求適用公司制定及執行內控，未規定本專案35/25/15等比例。",
+    "一般公司不自動被判定為公開發行公司；is_public_company必填。",
+    "央行50萬元申報與年度1億美元結匯額度要按交易分類／方向／年度判斷，不以整本遠期本金直接套用。",
+    "稅務、會計、AML及海外法域尚未全面自動化；本次只准模擬方案檔案，execution_allowed永遠false。"
+  ],
+  "production_calibration": [
+    "取得實際baseline全窗口與至少一年各幣別TWD即期歷史，處理缺值、假日與樣本窗口。",
+    "以歷史情境／回測評估損失預算、幣別權重及費用；由公司確認可承受現金流損失。",
+    "補齊既有合約與全公司額度、保證金、可用現金、交易對手授信、證據來源認證與法律適用性覆核。"
+  ]
+}

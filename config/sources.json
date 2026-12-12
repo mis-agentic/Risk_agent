@@ -1,18 +1,107 @@
 {
-  "catalog_version": "2026-11-23-v1",
-  "verification_note": "官方入口已用網頁工具確認；SEC submissions JSON 已能讀取。登錄不代表已完整串接、法律適用性已確認或本地資料已更新。更新頻率是本專案建議設定。",
+  "catalog_version": "TW-2026-12-01-v2",
+  "verification_date": "2026-12-01",
+  "note": "官方頁面已檢視；無自動排程、法律意見或歷史波動率回測。美國v1資料移至legacy_us_sources.json。",
   "sources": [
-    {"source_id":"simulation_policy","category":"INTERNAL_SIMULATION","title":"作業模擬公司政策","url":null,"download_url":null,"authority":"SIMULATED_INTERNAL_POLICY","integration":"IMPLEMENTED_LOCAL","refresh":"ON_APPROVED_CHANGE","scope":"本地 examples/demo_policy.json；不得宣稱為 NVIDIA 真實內規"},
-    {"source_id":"sec_submissions","category":"COMPANY_DISCLOSURE","title":"SEC NVIDIA filing history","url":"https://www.sec.gov/search-filings/edgar-application-programming-interfaces","download_url":"https://data.sec.gov/submissions/CIK0001045810.json","authority":"OFFICIAL_COMPANY_FILING_INDEX","integration":"DOWNLOAD_ADAPTER_IMPLEMENTED","refresh":"DAILY","scope":"CIK 0001045810；索引不是法規，也不是明細 ERP 或完整避險資料"},
-    {"source_id":"nvidia_ir","category":"COMPANY_DISCLOSURE","title":"NVIDIA financial reports","url":"https://investor.nvidia.com/financial-info/financial-reports/default.aspx","download_url":null,"authority":"COMPANY_DISCLOSURE","integration":"CATALOG_ONLY","refresh":"ON_FILING","scope":"下載特定財報版本，再讀 Item 7A、衍生品附註、會計政策；不假設為最新"},
-    {"source_id":"federal_register","category":"US_RULEMAKING","title":"Federal Register API","url":"https://www.federalregister.gov/developers/documentation/api/v1","download_url":null,"authority":"OFFICIAL_RULEMAKING_DISCOVERY","integration":"CATALOG_ONLY","refresh":"DAILY","scope":"搜尋規則、提案、公告；逐份核對文件類型、生效日與官方發布版本"},
-    {"source_id":"ecfr","category":"US_REGULATION","title":"eCFR API documentation","url":"https://www.ecfr.gov/developers/documentation/api/v1","download_url":null,"authority":"OFFICIAL_GOVERNMENT_REFERENCE","integration":"CATALOG_ONLY","refresh":"DAILY","scope":"查詢法規文本與版本；API 參數、日期與法律效力需確認，沒有已實作的自動適用性判斷"},
-    {"source_id":"cftc","category":"US_DERIVATIVES","title":"CFTC FX product treatment reference","url":"https://www.cftc.gov/csl/25-10/download","download_url":null,"authority":"REGULATOR_INTERPRETIVE_REFERENCE","integration":"CATALOG_ONLY","refresh":"WEEKLY_AND_ON_ALERT","scope":"分類實物交割遠期、NDF、選擇權等；單一工作人員函件不構成完整法律規則庫"},
-    {"source_id":"ofac","category":"SANCTIONS","title":"OFAC Sanctions List Service","url":"https://ofac.treasury.gov/sanctions-list-service","download_url":null,"authority":"OFFICIAL_SANCTIONS_DATA","integration":"CATALOG_ONLY","refresh":"BEFORE_EXECUTION_AND_ON_UPDATE","scope":"後續接名單下載、更新時間、實體辨識、持有關係與適用制裁方案；非單純名稱相符就自動判定"},
-    {"source_id":"tax_cfr","category":"US_TAX","title":"26 CFR 1.1221-2 archived official text","url":"https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol13/xhtml/CFR-2025-title26-vol13-sec1-1221-2.html","download_url":null,"authority":"OFFICIAL_ARCHIVED_REGULATION","integration":"CATALOG_ONLY","refresh":"VERIFY_CURRENT_VERSION_BEFORE_USE","scope":"2025 年版參考，需核對現行版本；外匯另涉及 section 988，不能直接將本條的時限泛化到全部 FX 交易"},
-    {"source_id":"irs","category":"US_TAX","title":"IRS Internal Revenue Bulletin","url":"https://www.irs.gov/irb","download_url":null,"authority":"OFFICIAL_TAX_PUBLICATIONS","integration":"CATALOG_ONLY","refresh":"WEEKLY","scope":"追蹤正式稅務公告與指引；先限定法人、商品與稅務問題，再確認是否適用"},
-    {"source_id":"fasb","category":"US_ACCOUNTING","title":"FASB Standards / Codification","url":"https://www.fasb.org/standards","download_url":null,"authority":"US_GAAP_STANDARD_SETTER","integration":"MANUAL_ACCESS_REQUIRED","refresh":"ON_UPDATE","scope":"研究 ASC 815 及相關要求；保留條號與版本，遵守存取條款，不假設有公開全文 API"},
-    {"source_id":"esma_emir","category":"CROSS_BORDER_EU","title":"ESMA EMIR Reporting","url":"https://www.esma.europa.eu/data-reporting/emir-reporting","download_url":null,"authority":"EU_REGULATOR_REFERENCE","integration":"CATALOG_ONLY","refresh":"ON_EU_SCOPE_OR_UPDATE","scope":"涉及歐盟法人、對手或相關跨境條件時觸發適用性評估；不是看到 EUR 幣別就套用"},
-    {"source_id":"fx_global_code","category":"INTERNATIONAL_PRACTICE","title":"FX Global Code","url":"https://www.newyorkfed.org/fxc/fx-global-code","download_url":null,"authority":"VOLUNTARY_GOOD_PRACTICE","integration":"CATALOG_ONLY","refresh":"ON_REVISION","scope":"國際市場良好實務；本身不創設法律義務，公司採納後可作內部控制依據"}
+    {
+      "source_id": "tw_internal_policy",
+      "category": "INTERNAL_SIMULATION",
+      "title": "TW v2 作業內規",
+      "url": null,
+      "download_url": null,
+      "authority": "INTERNAL_DEMO",
+      "integration": "LOCAL_IMPLEMENTED",
+      "scope": "config/tw_policy.json；數值是假設，非法律或真實公司董事會政策"
+    },
+    {
+      "source_id": "erp_local_scenario",
+      "category": "ERP_STRUCTURE",
+      "title": "Aster ERP 三外幣月份結構",
+      "url": null,
+      "download_url": null,
+      "authority": "LOCAL_SYNTHETIC_DATA",
+      "integration": "READ_ONLY_REFERENCE",
+      "scope": "Erp_agent/data/scenarios/aster_tw_v1.yaml；本專案範例另行合成，沒有宣稱讀取真實 ERP 執行結果"
+    },
+    {
+      "source_id": "tw_fsc_derivatives",
+      "category": "TW_DERIVATIVES",
+      "title": "公開發行公司取得或處分資產處理準則",
+      "url": "https://law.fsc.gov.tw/LawContent.aspx?id=FL021987",
+      "download_url": "https://law.fsc.gov.tw/LawContent.aspx?id=FL021987",
+      "authority": "CONDITIONAL_LAW",
+      "integration": "SIMULATED_CONTROL_CHECKS",
+      "scope": "第19–22條；公開發行公司條件式適用；不得把內部百分比說成法定"
+    },
+    {
+      "source_id": "tw_cbc_declaration",
+      "category": "TW_FX_REPORTING",
+      "title": "外匯收支或交易申報辦法",
+      "url": "https://www.cbc.gov.tw/tw/cp-378-135039-95980-1.html",
+      "download_url": null,
+      "authority": "LAW_AND_OFFICIAL_DOCUMENTS",
+      "integration": "REFERENCE_ONLY",
+      "scope": "實際交易觸發的申報與文件要求；方案檔案不等於結匯"
+    },
+    {
+      "source_id": "tw_cbc_annual",
+      "category": "TW_FX_SETTLEMENT",
+      "title": "央行年度結匯額度官方說明",
+      "url": "https://www.cbc.gov.tw/tw/cp-2148-101135-49647-1.html",
+      "download_url": "https://www.cbc.gov.tw/tw/cp-2148-101135-49647-1.html",
+      "authority": "OFFICIAL_CURRENT_GUIDANCE",
+      "integration": "REFERENCE_ONLY",
+      "scope": "公司行號一億美元；非所有貿易收支都計入，不是合約或曝險上限"
+    },
+    {
+      "source_id": "tw_cbc_2024_order",
+      "category": "TW_FX_SETTLEMENT",
+      "title": "113年11月起調高年度結匯額度",
+      "url": "https://www.cbc.gov.tw/tw/cp-432-178539-47467-1.html",
+      "download_url": null,
+      "authority": "OFFICIAL_CHANGE_NOTICE",
+      "integration": "REFERENCE_ONLY",
+      "scope": "與舊法條五千萬文字比對時需保留後續調整命令與生效日"
+    },
+    {
+      "source_id": "tw_fsc_open_data",
+      "category": "TW_RULE_UPDATES",
+      "title": "金管會法規開放資料",
+      "url": "https://law.fsc.gov.tw/opendata/index.html",
+      "download_url": null,
+      "authority": "OFFICIAL_DISCOVERY",
+      "integration": "CATALOG_ONLY",
+      "scope": "後續規則更新管線；下載成功不代表規則已確認生效或適用"
+    },
+    {
+      "source_id": "tw_bot_rates",
+      "category": "MARKET_REFERENCE",
+      "title": "臺灣銀行即期與歷史牌告匯率",
+      "url": "https://rate.bot.com.tw/xrt/",
+      "download_url": null,
+      "authority": "BANK_INDICATIVE_RATES",
+      "integration": "REFERENCE_ONLY",
+      "scope": "日後取得歷史波動率與 TWD 換算依據；不是已成交價。本版 spot 與 forward 都是合成值"
+    },
+    {
+      "source_id": "tw_mof",
+      "category": "TW_TAX",
+      "title": "財政部主管法規查詢",
+      "url": "https://law-out.mof.gov.tw/LawCategoryMain.aspx?CategoryID=0115",
+      "download_url": null,
+      "authority": "OFFICIAL_TAX_DISCOVERY",
+      "integration": "CATALOG_ONLY",
+      "scope": "稅額與外幣損益稅務尚未實作；不沿用 IRS"
+    },
+    {
+      "source_id": "fx_global_code",
+      "category": "INTERNATIONAL_PRACTICE",
+      "title": "FX Global Code",
+      "url": "https://www.newyorkfed.org/fxc/fx-global-code",
+      "download_url": null,
+      "authority": "VOLUNTARY_GOOD_PRACTICE",
+      "integration": "REFERENCE_ONLY",
+      "scope": "非強制全球法律；交易對手跨境時另辨識當地規範"
+    }
   ]
 }

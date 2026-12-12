@@ -1,0 +1,27 @@
+{
+  "policy_approval_ref": "DEMO-policy_approval_ref",
+  "procedure_ref": "DEMO-procedure_ref",
+  "liquidity_review_ref": "DEMO-liquidity_review_ref",
+  "reporting_plan_ref": "DEMO-reporting_plan_ref",
+  "register_ref": "DEMO-register_ref",
+  "valuation_schedule_ref": "DEMO-valuation_schedule_ref",
+  "hedging_reviews_per_month": 2,
+  "personnel": {
+    "trader": {
+      "actor_id": "trader-demo",
+      "department": "TREASURY"
+    },
+    "confirmer": {
+      "actor_id": "confirmer-demo",
+      "department": "TREASURY"
+    },
+    "settler": {
+      "actor_id": "settler-demo",
+      "department": "TREASURY"
+    },
+    "risk_reviewer": {
+      "actor_id": "risk_reviewer-demo",
+      "department": "RISK"
+    }
+  }
+}

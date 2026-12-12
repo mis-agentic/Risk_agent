@@ -1,0 +1,250 @@
+{
+  "schema_version": "2.0",
+  "case_id": "ASTER-TW-001",
+  "review_id": "twreview-857749fd2dece314fa5f2a9de0fa86b4667f2b15ea1d40c3c9a5c1bdf7656ffe",
+  "proposal_id": "TW-PROPOSAL-001",
+  "proposal_version": 2,
+  "decision": "APPROVE",
+  "evaluated_at": "2026-12-01T02:01:00Z",
+  "valid_until": "2026-12-01T02:15:00+00:00",
+  "review_attempt": 2,
+  "policy_version": "TW-DEMO-2026-12-v2",
+  "proposal_hash": "29e1d685807e24f225defc7742436647e3b3f0923d987dc14349d4d20b40fb9b",
+  "export_allowed": true,
+  "execution_allowed": false,
+  "authorization_scope": "DEMO_PROPOSAL_FILE_ONLY",
+  "evidence_level": "SELF_ATTESTED_DEMO",
+  "approved_payload_sha256": "4a832e6f78d80e9e18f87730c51eca0f5998e39387eb76f70f2c2611047fce9b",
+  "export_payload": {
+    "schema_version": "2.0",
+    "case_id": "ASTER-TW-001",
+    "constraint_bundle_id": "twbundle-0f7e377bbbf1bcbf78be85fe191478e9683381d1bef86988b7c36976d592a732",
+    "context_hash": "52a05eeed0001e4230fdf6c36a215bb231c62bdf728050d73a135d9716d96065",
+    "policy_version": "TW-DEMO-2026-12-v2",
+    "source_run_id": "7d9a9ec8-5961-44c7-9891-396b3837d7b5",
+    "scope": "DEMO_HEDGING_PROPOSAL_NOT_BANK_ORDER",
+    "proposal": {
+      "proposal_id": "TW-PROPOSAL-001",
+      "version": 2,
+      "market_snapshot_id": "SIM-TWD-20261201",
+      "legs": [
+        {
+          "trade_id": "TW01|2027-01|USD-A",
+          "exposure_key": "TW01|2027-01|USD",
+          "product": "deliverable_forward",
+          "currency": "USD",
+          "period": "2027-01",
+          "direction": "SELL_FOREIGN",
+          "notional": "140000.0000",
+          "forward_rate_twd": "32.0000",
+          "fee_twd": "500.0000",
+          "counterparty_id": "BANK_TW_A_DEMO"
+        },
+        {
+          "trade_id": "TW01|2027-01|USD-B",
+          "exposure_key": "TW01|2027-01|USD",
+          "product": "deliverable_forward",
+          "currency": "USD",
+          "period": "2027-01",
+          "direction": "SELL_FOREIGN",
+          "notional": "140000.0000",
+          "forward_rate_twd": "32.0000",
+          "fee_twd": "500.0000",
+          "counterparty_id": "BANK_TW_B_DEMO"
+        },
+        {
+          "trade_id": "TW01|2027-01|EUR-A",
+          "exposure_key": "TW01|2027-01|EUR",
+          "product": "deliverable_forward",
+          "currency": "EUR",
+          "period": "2027-01",
+          "direction": "BUY_FOREIGN",
+          "notional": "70000.0000",
+          "forward_rate_twd": "35.0000",
+          "fee_twd": "500.0000",
+          "counterparty_id": "BANK_TW_A_DEMO"
+        },
+        {
+          "trade_id": "TW01|2027-01|EUR-B",
+          "exposure_key": "TW01|2027-01|EUR",
+          "product": "deliverable_forward",
+          "currency": "EUR",
+          "period": "2027-01",
+          "direction": "BUY_FOREIGN",
+          "notional": "70000.0000",
+          "forward_rate_twd": "35.0000",
+          "fee_twd": "500.0000",
+          "counterparty_id": "BANK_TW_B_DEMO"
+        },
+        {
+          "trade_id": "TW01|2027-01|JPY-A",
+          "exposure_key": "TW01|2027-01|JPY",
+          "product": "deliverable_forward",
+          "currency": "JPY",
+          "period": "2027-01",
+          "direction": "SELL_FOREIGN",
+          "notional": "1750000.0000",
+          "forward_rate_twd": "0.2200",
+          "fee_twd": "500.0000",
+          "counterparty_id": "BANK_TW_A_DEMO"
+        },
+        {
+          "trade_id": "TW01|2027-01|JPY-B",
+          "exposure_key": "TW01|2027-01|JPY",
+          "product": "deliverable_forward",
+          "currency": "JPY",
+          "period": "2027-01",
+          "direction": "SELL_FOREIGN",
+          "notional": "1750000.0000",
+          "forward_rate_twd": "0.2200",
+          "fee_twd": "500.0000",
+          "counterparty_id": "BANK_TW_B_DEMO"
+        }
+      ]
+    }
+  },
+  "metrics": {
+    "baseline_exposure_twd": "20900000.0000",
+    "residual_by_currency_twd": {
+      "USD": "3840000.0000",
+      "EUR": "2100000.0000",
+      "JPY": "330000.0000"
+    },
+    "total_residual_twd": "6270000.0000",
+    "worst_stress_loss_twd": "630000.0000",
+    "scenarios": [
+      {
+        "shocks": {
+          "EUR": "-0.10",
+          "JPY": "-0.10",
+          "USD": "-0.10"
+        },
+        "loss_twd": "210000.0000"
+      },
+      {
+        "shocks": {
+          "EUR": "-0.10",
+          "JPY": "-0.10",
+          "USD": "0.10"
+        },
+        "loss_twd": "0.0000"
+      },
+      {
+        "shocks": {
+          "EUR": "-0.10",
+          "JPY": "0.10",
+          "USD": "-0.10"
+        },
+        "loss_twd": "144000.0000"
+      },
+      {
+        "shocks": {
+          "EUR": "-0.10",
+          "JPY": "0.10",
+          "USD": "0.10"
+        },
+        "loss_twd": "0.0000"
+      },
+      {
+        "shocks": {
+          "EUR": "0.10",
+          "JPY": "-0.10",
+          "USD": "-0.10"
+        },
+        "loss_twd": "630000.0000"
+      },
+      {
+        "shocks": {
+          "EUR": "0.10",
+          "JPY": "-0.10",
+          "USD": "0.10"
+        },
+        "loss_twd": "0.0000"
+      },
+      {
+        "shocks": {
+          "EUR": "0.10",
+          "JPY": "0.10",
+          "USD": "-0.10"
+        },
+        "loss_twd": "564000.0000"
+      },
+      {
+        "shocks": {
+          "EUR": "0.10",
+          "JPY": "0.10",
+          "USD": "0.10"
+        },
+        "loss_twd": "0.0000"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "code": "STRESS_LOSS",
+      "status": "PASS",
+      "owner": "RISK",
+      "message": "模擬到期壓力損失上限；不是實際損失、VaR 或法定比例",
+      "actual": "630000.0000",
+      "limit": "1045000.0000",
+      "source_ids": []
+    },
+    {
+      "code": "SINGLE_CONTRACT_LOSS",
+      "status": "PASS",
+      "owner": "RISK",
+      "message": "模擬到期壓力損失上限；不是實際損失、VaR 或法定比例",
+      "actual": "448500.0000",
+      "limit": "836000.0000",
+      "source_ids": []
+    },
+    {
+      "code": "DERIVATIVE_BOOK_LOSS",
+      "status": "PASS",
+      "owner": "RISK",
+      "message": "模擬到期壓力損失上限；不是實際損失、VaR 或法定比例",
+      "actual": "1466000.0000",
+      "limit": "2508000.0000",
+      "source_ids": []
+    }
+  ],
+  "regulatory_obligations": [
+    {
+      "rule_id": "TW_FSC_DERIVATIVE_CONTROLS",
+      "source_id": "tw_fsc_derivatives",
+      "classification": "LAW_CONDITIONAL",
+      "applies_when": "臺灣公開發行公司從事衍生性商品交易",
+      "requirement": "訂定商品、契約總額及損失限額；職務分離、獨立監督、定期評估與備查紀錄",
+      "stage": "PRE_EXPORT",
+      "automated_scope": "僅檢查模擬內控參照與職務配置，不能證明真實董事會核准或全面合規"
+    },
+    {
+      "rule_id": "TW_CBC_DECLARATION",
+      "source_id": "tw_cbc_declaration",
+      "classification": "LAW_CONDITIONAL",
+      "applies_when": "實際外匯收支／交易觸發申報範圍",
+      "requirement": "新臺幣五十萬元以上等值的適用交易須依規定申報；實際交易分類與文件交銀行確認",
+      "stage": "SETTLEMENT_OR_ONGOING",
+      "automated_scope": "本次只是方案檔案匯出，不申報、不以遠期名目本金自動判定結匯義務"
+    },
+    {
+      "rule_id": "TW_CBC_ANNUAL_REVIEW",
+      "source_id": "tw_cbc_annual",
+      "classification": "LAW_CONDITIONAL",
+      "applies_when": "屬公司年度累積結匯額度計入項目的實際結購或結售",
+      "requirement": "公司行號年度額度為一億美元，超過須依適用規定申請；貿易等另有規則，不是禁止持有外幣上限",
+      "stage": "SETTLEMENT_OR_ONGOING",
+      "automated_scope": "未取得分類、年度結購／結售紀錄與銀行確認前不自動計算；非本匯出閘門的硬性名目本金上限"
+    },
+    {
+      "rule_id": "TW_TAX_ACCOUNTING",
+      "source_id": "tw_mof",
+      "classification": "LAW_CONDITIONAL",
+      "applies_when": "實際交易的稅務與財報處理",
+      "requirement": "依公司身分與會計框架另行確認外幣與衍生品處理",
+      "stage": "SETTLEMENT_OR_ONGOING",
+      "automated_scope": "未實作稅額與避險會計判斷，不沿用美國 IRS／US GAAP 規則"
+    }
+  ],
+  "next_action": "EXPORT_APPROVED_PAYLOAD"
+}

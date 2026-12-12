@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://risk-agent.local/schemas/tw_phase2_output.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "review_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "proposal_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "proposal_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "decision": {
+      "enum": [
+        "APPROVE",
+        "REVISE",
+        "NEEDS_DATA",
+        "HUMAN_REVIEW"
+      ]
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "review_attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "policy_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "proposal_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "export_allowed": {
+      "type": "boolean"
+    },
+    "execution_allowed": {
+      "const": false
+    },
+    "authorization_scope": {
+      "const": "DEMO_PROPOSAL_FILE_ONLY"
+    },
+    "evidence_level": {
+      "const": "SELF_ATTESTED_DEMO"
+    },
+    "approved_payload_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "export_payload": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "2.0"
+            },
+            "case_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "constraint_bundle_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "context_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "policy_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_run_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "scope": {
+              "const": "DEMO_HEDGING_PROPOSAL_NOT_BANK_ORDER"
+            },
+            "proposal": {
+              "$ref": "https://risk-agent.local/schemas/tw_common.json#/$defs/proposal"
+            }
+          },
+          "required": [
+            "schema_version",
+            "case_id",
+            "constraint_bundle_id",
+            "context_hash",
+            "policy_version",
+            "source_run_id",
+            "scope",
+            "proposal"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "metrics": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "baseline_exposure_twd": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+            },
+            "residual_by_currency_twd": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+              }
+            },
+            "total_residual_twd": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+            },
+            "worst_stress_loss_twd": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+            },
+            "scenarios": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "shocks": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "loss_twd": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,15})\\.[0-9]{4}$"
+                  }
+                },
+                "required": [
+                  "shocks",
+                  "loss_twd"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "baseline_exposure_twd",
+            "residual_by_currency_twd",
+            "total_residual_twd",
+            "worst_stress_loss_twd",
+            "scenarios"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "https://risk-agent.local/schemas/tw_common.json#/$defs/check"
+      }
+    },
+    "regulatory_obligations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://risk-agent.local/schemas/tw_common.json#/$defs/obligation"
+      }
+    },
+    "next_action": {
+      "enum": [
+        "EXPORT_APPROVED_PAYLOAD",
+        "REOPTIMIZE",
+        "REFRESH_INPUT",
+        "ESCALATE"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "case_id",
+    "review_id",
+    "proposal_id",
+    "proposal_version",
+    "decision",
+    "evaluated_at",
+    "valid_until",
+    "review_attempt",
+    "policy_version",
+    "proposal_hash",
+    "export_allowed",
+    "execution_allowed",
+    "authorization_scope",
+    "evidence_level",
+    "approved_payload_sha256",
+    "export_payload",
+    "metrics",
+    "checks",
+    "regulatory_obligations",
+    "next_action"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://risk-agent.local/schemas/tw_export_payload.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "constraint_bundle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "policy_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_run_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "scope": {
+      "const": "DEMO_HEDGING_PROPOSAL_NOT_BANK_ORDER"
+    },
+    "proposal": {
+      "$ref": "https://risk-agent.local/schemas/tw_common.json#/$defs/proposal"
+    }
+  },
+  "required": [
+    "schema_version",
+    "case_id",
+    "constraint_bundle_id",
+    "context_hash",
+    "policy_version",
+    "source_run_id",
+    "scope",
+    "proposal"
+  ],
+  "additionalProperties": false
+}

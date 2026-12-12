@@ -1,89 +1,100 @@
-# 兩階段基本介面 v1.0
+# 臺灣 v2 兩階段交換契約
 
-時間用含時區的 ISO 8601；日期為 YYYY-MM-DD。正金額為應收，負金額為應付。貨幣代碼用三碼大寫。此版是一筆曝險一個案件，已知欄位以外的內容會拒絕。多法人、多幣別、多到期區間需另建批次封套，不能混加。
+schema_version=2.0。金額必須是四位小數字串，價格最多八位小數，比率為十進位字串；數字型金額會被拒絕。時間含時區，日期採臺北曆日。舊 v1 單筆到期日／USD 本位幣契約不可混用。
 
-## 第一階段：Risk → Strategy 的事前限制
+## 第一步輸入：整合層 → Risk.prepare
 
-輸入 Schema：`schemas/phase1_input.json`；範例：`examples/phase1_input.json`。
+Schema: schemas/tw_phase1_input.json；範例: examples/tw/phase1_input.json。
 
-| 欄位 | 提供者 | 意義 |
-|---|---|---|
-| schema_version、case_id、mode | Orchestrator | 格式版本、不可變案件 ID；只有 DEMO 能完成模擬核准 |
-| as_of | ERP／整合層 | 曝險與既有部位快照時間，不是 Agent 的評估時間 |
-| entity | 案例設定／ERP | 法人、地區、稅務居民、功能幣與會計框架 |
-| counterparty | Strategy／交易設定 | 銀行、司法管轄區與簽約分支機構 |
-| exposure | ERP | exposure_id、currency、exposure_amount、maturity_date、purpose |
-| existing_hedges | ERP／交易庫 | 明確列出既有合約；空陣列表示確認無既有合約，不是未知 |
-| market | FX | snapshot_id、as_of、base_currency、quote_currency、spot |
-
-使用 maturity_date 作為主欄位，以免 days_to_maturity 隨日期改變。組員原本的天數格式可在整合層依明確基準日轉為到期日；不要同時傳兩個互相矛盾的值。
-
-輸出 Schema：`schemas/phase1_output.json`；範例：`examples/phase1_output.json`。
-
-| 欄位 | 意義 |
+| 欄位 | 責任與語意 |
 |---|---|
-| status | PREPARED／NEEDS_DATA／HUMAN_REVIEW；只有 PREPARED 可求解 |
-| constraint_bundle_id、context_hash | 綁定曝險、既有合約、市場、交易背景與政策 |
-| policy_version、policy_hash | 對應 SQLite 保存的完整模擬政策 |
-| created_at、valid_until | 審查時鐘與最早到期界線，不是市場報價時間 |
-| constraints | 比例上限、既有金額、最大新增金額、商品、方向、到期日、壓力測試條件 |
-| checks | 資料問題、負責補正單位與原因 |
-| external_reviews | 尚未實作的法律、制裁、稅務、會計、跨境領域，不能解讀成通過 |
-| approval_scope、execution_allowed | 此版固定 DEMO_POLICY_ONLY／false |
+| case_id、mode | 唯一案件；本版僅 DEMO 可以取得模擬許可 |
+| entity | 法人、jurisdiction=TW、functional_currency=TWD、is_public_company；不從公司名字推測法律身分 |
+| erp_report | ERP ExposureReport v1.0.0 原生封套，保留 run_id、品質、來源與擴充欄位 |
+| inventory | as_of、completeness、cash_scope=EXCLUDED、existing_hedges；明確確認同法人／報表窗口的全部既有合約 |
+| market | snapshot_id、as_of、quote_convention=TWD_PER_FOREIGN、每幣別 spot_twd 與每月完整 forward_rates |
 
-Strategy 應將 max_new_notional 直接寫入限制式，但仍需在相同情境與定價口徑下處理 max_stress_loss_usd；不能只遵守 80% 上限而忽略風險下限。
+只有 COMPLETED/PASSED 可自動求解。PARTIAL/WARNINGS 轉人工，FAILED 補資料。驗證 ar_open-ap_open=net_exposure，禁止混法人、重複桶及超出窗口。逾期另列，現金／借款不在本版分母中。UNKNOWN 庫存不是空部位；即使已確認沒有合約也須 completeness=CONFIRMED_COMPLETE。
 
-## 第二階段：Strategy → Risk 的提案審查
+## 第一步輸出：Risk → Optimization
 
-輸入 Schema：`schemas/phase2_input.json`；範例：`examples/phase2_input.json`。
+Schema: schemas/tw_phase1_output.json；範例: examples/tw/phase1_output.json。
 
-| 欄位 | 意義 |
+| 欄位 | 語意 |
 |---|---|
-| case_id、constraint_bundle_id、context_hash | 必須原樣引用第一階段回傳的值 |
-| proposal.proposal_id、version | 提案身分；內容改動必須增加版本 |
-| proposal.market_snapshot_id | 必須引用相同市場快照；更新報價需重新 prepare |
-| proposal.legs | 新增合約，不包含既有合約，避免重複計算 |
+| status | PREPARED／NEEDS_DATA／HUMAN_REVIEW；只在 PREPARED 求解 |
+| constraint_bundle_id、context_hash、policy_hash | 綁定完整帳務、庫存、報價、背景及政策 |
+| valid_until | 所有依據中最早失效時間 |
+| constraints | 每桶方向／最大新增額、原始分母、幣別與總剩餘上限、銀行／單筆／費用／情境上限 |
+| optimization_inputs | 凍結 market、既有合約含成交價及費用、ERP provenance；與 bucket_constraints 一起供數學建模 |
+| regulatory_obligations | 法律的條件、來源、階段及自動化範圍；不是全面合規核准 |
 
-本版合約格式：
+曝險鍵為 entity_id|YYYY-MM|currency，例如 TW01|2027-01|USD。報表按月份，不猜成月底到期日。對接銀行訂單前另需逐筆／精確日期與時序資料。
+
+固定 D0=Σ|net_i|×spot_i；H_i=既有＋新增避險外幣本金；R_i=||net_i|-H_i|×spot_i。
+同幣別 ΣR_i 不得超過其權重×D0；全部 ΣR_i≤40%×D0；每桶 H_i≤90%×|net_i|。
+不是以剩餘總額、營收或全部外幣名目金額作分母。不同月份不先淨額沖抵。
+
+銀行占比=該銀行合約 TWD 本金／全部既有＋新增合約 TWD 本金，限60%。
+單合約本金≤30%×D0；單合約損失≤4%×D0；衍生品組合損失≤12%×D0；避險後損失≤5%×D0；費用≤1%×D0。
+金額輸出到四位小數，通過判斷用原始 Decimal，不提供放寬容差；求解器應留最小貨幣單位緩衝。
+
+## 第二步輸入：Optimization → Risk.review
+
+Schema: schemas/tw_phase2_input.json；範例: examples/tw/phase2_input.json。
+
+原樣回傳 case_id、constraint_bundle_id、context_hash。
+export_request 固定 intent=HEDGING_PROPOSAL_FILE、format=JSON。
+proposal 包含 proposal_id、version、market_snapshot_id、legs；legs 只放新增合約，格式如下：
 
 ```json
 {
-  "trade_id": "NEW-001",
+  "trade_id": "NEW-USD-A",
+  "exposure_key": "TW01|2027-01|USD",
   "product": "deliverable_forward",
-  "currency": "EUR",
-  "direction": "BUY_BASE",
-  "notional": 1500000,
-  "maturity_date": "2027-01-22",
-  "forward_rate": 1.1,
-  "fee_usd": 1000
+  "currency": "USD",
+  "period": "2027-01",
+  "direction": "SELL_FOREIGN",
+  "notional": "140000.0000",
+  "forward_rate_twd": "32.0000",
+  "fee_twd": "500.0000",
+  "counterparty_id": "BANK_TW_A_DEMO"
 }
 ```
 
-BUY_BASE 為買入曝險外幣、賣 USD；SELL_BASE 相反。notional 一律正數。forward_rate 為完整遠期匯率，不是遠期點數；FX／Strategy 負責先確認點數單位後換算。空 legs 合法，但仍需符合壓力損失限額。
+應收用 SELL_FOREIGN，應付用 BUY_FOREIGN。rate 是完整遠期價格，不是點數。新增合約須匹配第一步同月份報價；既有合約用原成交價。
+未支援選擇權或 NDF，Schema 會拒絕，不會偷用遠期公式。
 
-輸出 Schema：`schemas/phase2_output.json`；範例：`examples/phase2_output.json` 與 `examples/phase2_revise.json`。
+governance_evidence：
+- policy_approval_ref、procedure_ref：政策核准與交易程序。
+- liquidity_review_ref、reporting_plan_ref、register_ref：流動性覆核、申報安排、備查紀錄。
+- personnel：trader、confirmer、settler、risk_reviewer 的 actor_id／department。
+- hedging_reviews_per_month、valuation_schedule_ref：公開發行公司業務避險的每月至少兩次評估安排。
 
-| decision | next_action | 誰接手 |
-|---|---|---|
-| APPROVE | DEMO_COMPLETE | 本版僅模擬結束；不交銀行 |
-| REVISE | REOPTIMIZE | Strategy；依 checks 修正並提高 version |
-| NEEDS_DATA | REFRESH_CONTEXT | 依 checks.owner 找 ERP／FX／整合層補資料，重建案件 |
-| HUMAN_REVIEW | ESCALATE | 人工確認適用性、規則衝突或重試耗盡 |
+未知證據用 null，會阻擋匯出。本版為自陳模擬參照，不驗證真實董事會決議、檔案真偽或過去確實執行評價。交易／確認／交割採三人分離，是較嚴格的專案內控設定；風控須不同部門。
 
-輸出含 proposal_hash、審查時間、規則版本、每項檢查的 actual／limit、情境分解與伺服器端 review_attempt。風險數值由工具重算，不使用 Strategy 自報的「已合規」。
+## 第二步輸出與實際匯出
 
-## 計算契約
+Schema: schemas/tw_phase2_output.json；範例: examples/tw/phase2_output.json。
 
-- 全部風險金額以 USD 表示；曝險及名目本金以曝險外幣表示。
-- 比例分母為該案件淨曝險絕對值；分子為同幣別、同到期日、相同避險方向的既有＋新增名目本金。
-- 壓力情境固定 spot ±10%，不是機率預測，也不是 VaR。
-- 定義 E 為有正負號的曝險、S0 為 spot、S 為壓力匯率、N 為遠期名目本金、K 為遠期成交匯率：
-  - 原始曝險增量損益：E × (S − S0)。
-  - BUY_BASE 遠期損益：N × (S − K)；SELL_BASE：N × (K − S)。
-  - 合計損益扣掉既有及新增合約列入的 fee_usd；損失為 max(−合計損益, 0)。
-- 這是相對 S0 的到期現金流情境，未折現、未評估中途保證金與違約風險。既有已支付費用若不應算入本次指標，輸入應按小組約定填 0；不能未經約定混用費用口徑。
-- 未支援的選擇權／NDF 由 schema 拒絕；不能用遠期公式替代。
+| decision | 下一步 |
+|---|---|
+| APPROVE | export_allowed=true，只匯出核准 payload |
+| REVISE | Optimization 提高版本重算；最多3次 |
+| NEEDS_DATA | ERP／FX／整合層補資料，新案件重新 prepare |
+| HUMAN_REVIEW | 人工解決範圍、治理或重算上限問題 |
 
-## 後續可增加但目前不強制的背景
+只有 APPROVE 有 export_payload 及 approved_payload_sha256；另有 review_id、valid_until、policy_version、proposal_hash、checks、metrics。
+execution_allowed 永遠 false；authorization_scope=DEMO_PROPOSAL_FILE_ONLY；evidence_level=SELF_ATTESTED_DEMO。
 
-LEI、集團與持有關係、交易對手分類、交易場所、申報責任分配、避險會計指定、稅務辨識證據、保證金與現金餘額等。正式適用性引擎需將這些改成按情境必填，不能直接用本版欄位宣稱已完成法遵。
+Optimization 必須呼叫 TaiwanRiskAgent.export_file(review_id,path) 或 CLI export。入口從 SQLite 讀取許可，重驗期限、政策、資料時間、最新審查與實際內容 SHA-256，以 canonical JSON 寫入新檔，不覆寫舊檔。檔案 Schema 為 tw_export_payload.json。
+
+這不是簽章或跨服務授權協議。若 Optimization 繞過閘門自行寫檔，Risk 無法從別的程序阻止它；正式整合必須將輸出權限交給閘門，再加入服務認證、證據認證及撤銷機制。
+
+## 情境與版本
+
+各外幣±10%，枚舉最多8組，同幣別各月份使用同一衝擊。
+原始曝險損益 E×(S-S0)；BUY_FOREIGN 遠期 N×(S-K)；SELL_FOREIGN 為 N×(K-S)；合併後扣列入費用，取最差非負損失。
+此為到期現金流相對 spot 基準的簡化模型，沒有折現、中途保證金、路徑風險、歷史相關性或真實市價估值。
+
+完全重送回傳歷史結果，不延長期限。相同提案 ID/版本不可修改內容；只有 REVISE 可沿用有效案件升版。政策／資料改變需新案件；資料庫保存全文與每輪結果。
