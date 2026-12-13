@@ -1,5 +1,5 @@
 {
-  "version": "TW-DEMO-2026-12-v3",
+  "version": "TW-DEMO-2026-12-v3-r1",
   "status": "APPROVED_DEMO",
   "effective_from": "2026-12-01T00:00:00+08:00",
   "effective_to": "2027-12-01T00:00:00+08:00",
@@ -38,11 +38,21 @@
     {
       "rule_id": "INT_CONTRACT_NOTIONAL",
       "classification": "INTERNAL_SIMULATION",
-      "formula": "N_trade * S_c <= ratio * D0",
+      "formula": "sum(n_k * S_c for k in existing + proposed if exposure_key(k)=i and counterparty_id(k)=b) <= ratio * D0",
       "parameters": {
         "ratio": "0.30"
       },
-      "rationale": "限制單筆操作規模，無需ERP未提供的淨值資料。"
+      "rationale": "同一部位、同一家銀行合計控管30%，降低集中承作及作業風險；既有與新增一起算，拆單或更換trade_id不增加額度。這是模擬公司內規，非法律比例。",
+      "aggregation": {
+        "group_by": [
+          "exposure_key",
+          "counterparty_id"
+        ],
+        "include_existing": true,
+        "include_proposed": true,
+        "limit_parameter": "max_single_contract_ratio",
+        "unit": "TWD"
+      }
     },
     {
       "rule_id": "INT_BANK_CONCENTRATION",
@@ -56,11 +66,11 @@
     {
       "rule_id": "INT_FEE_BUDGET",
       "classification": "INTERNAL_SIMULATION",
-      "formula": "sum(fee_twd) <= ratio * D0",
+      "formula": "f_k = RiskFeeSchedule(bank(k), product(k)); sum(f_k) <= ratio * D0",
       "parameters": {
         "ratio": "0.01"
       },
-      "rationale": "整本模擬組合成本防呆，每筆費用只計一次。"
+      "rationale": "先逐筆核對Risk發布的費率，再控管總費用；費用亦納入壓力損失，不能以自填0低估成本。每筆既有及新增合約只計一次。"
     },
     {
       "rule_id": "INT_PORTFOLIO_STRESS",
@@ -118,6 +128,36 @@
     "spot_shocks": [
       "-0.10",
       "0.10"
+    ]
+  },
+  "fee_schedule": {
+    "schedule_id": "TW-DEMO-FEE-r1",
+    "mode": "RISK_FIXED_DEMO",
+    "currency": "TWD",
+    "calculation": "PER_CONTRACT",
+    "applies_to": [
+      "EXISTING",
+      "NEW"
+    ],
+    "effective_from": "2026-12-01T00:00:00+08:00",
+    "effective_to": "2027-12-01T00:00:00+08:00",
+    "source": {
+      "kind": "INTERNAL_SIMULATION",
+      "reference": "config/v3_internal_policy.json#/fee_schedule",
+      "is_bank_quote": false,
+      "rationale": "作業先採Risk維護的固定模擬費率，每張既有及新增遠期合約計費一次；Opt只能照表回填，不能自行低報。500 TWD是測試假設，不是即時銀行報價。"
+    },
+    "entries": [
+      {
+        "counterparty_id": "BANK_TW_A_DEMO",
+        "product": "deliverable_forward",
+        "fee_twd": "500.0000"
+      },
+      {
+        "counterparty_id": "BANK_TW_B_DEMO",
+        "product": "deliverable_forward",
+        "fee_twd": "500.0000"
+      }
     ]
   }
 }

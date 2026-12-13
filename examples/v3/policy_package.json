@@ -118,6 +118,10 @@
     {
       "symbol": "V_all",
       "formula": "sum(V_bank)"
+    },
+    {
+      "symbol": "V_i_b",
+      "formula": "sum(n_k * S_c for existing and proposed contracts with the same exposure_key i and counterparty_id b)"
     }
   ],
   "evaluation_contract": {
@@ -148,7 +152,8 @@
     "completeness": "CONFIRMED_COMPLETE",
     "cash_scope": "EXCLUDED",
     "source_required": true,
-    "empty_inventory": "must have explicit demo confirmation; missing is not zero"
+    "empty_inventory": "must have explicit demo confirmation; missing is not zero",
+    "fee_basis": "Demo existing contracts use the same Risk schedule; historical actual fees require a future Risk-approved ledger adapter."
   },
   "proposal_contract": {
     "review_input": "one complete package: identity, ERP request/key/report, market, inventory, proposal, governance_evidence, context_hash",
@@ -170,7 +175,48 @@
       "counterparty_id"
     ],
     "on_missing_data": "REJECT",
-    "on_infeasible": "REJECT without relaxing constraints"
+    "on_infeasible": "REJECT without relaxing constraints",
+    "notional_aggregation": {
+      "group_by": [
+        "exposure_key",
+        "counterparty_id"
+      ],
+      "include_existing": true,
+      "include_proposed": true,
+      "limit_parameter": "max_single_contract_ratio",
+      "unit": "TWD"
+    },
+    "fee_schedule": {
+      "schedule_id": "TW-DEMO-FEE-r1",
+      "mode": "RISK_FIXED_DEMO",
+      "currency": "TWD",
+      "calculation": "PER_CONTRACT",
+      "applies_to": [
+        "EXISTING",
+        "NEW"
+      ],
+      "effective_from": "2026-12-01T00:00:00+08:00",
+      "effective_to": "2027-12-01T00:00:00+08:00",
+      "source": {
+        "kind": "INTERNAL_SIMULATION",
+        "reference": "config/v3_internal_policy.json#/fee_schedule",
+        "is_bank_quote": false,
+        "rationale": "作業先採Risk維護的固定模擬費率，每張既有及新增遠期合約計費一次；Opt只能照表回填，不能自行低報。500 TWD是測試假設，不是即時銀行報價。"
+      },
+      "entries": [
+        {
+          "counterparty_id": "BANK_TW_A_DEMO",
+          "product": "deliverable_forward",
+          "fee_twd": "500.0000"
+        },
+        {
+          "counterparty_id": "BANK_TW_B_DEMO",
+          "product": "deliverable_forward",
+          "fee_twd": "500.0000"
+        }
+      ]
+    },
+    "fee_validation": "Every existing/proposed fee_twd must exactly match the Risk-published schedule; no source or mismatch means REJECT."
   },
   "delivery_contract": {
     "target": "mas-e2e-tests",
@@ -232,8 +278,8 @@
   },
   "contract_version": "3.0",
   "status": "READY",
-  "policy_bundle_id": "policy-6d5e6d6b12454dc185e501fe52a9fed2",
-  "policy_version": "TW-DEMO-2026-12-v3",
+  "policy_bundle_id": "policy-44c4d84c41f74cb19c154cae28fe28fb",
+  "policy_version": "TW-DEMO-2026-12-v3-r1",
   "company_profile_hash": "53dfb7fbc018c4649894e5cf52b4d3f31ab21c04b5e23dc8065f4de5d24060e4",
   "issued_at": "2026-12-12T02:01:00Z",
   "valid_until": "2026-12-13T02:01:00Z",
@@ -518,11 +564,21 @@
     {
       "rule_id": "INT_CONTRACT_NOTIONAL",
       "classification": "INTERNAL_SIMULATION",
-      "formula": "N_trade * S_c <= ratio * D0",
+      "formula": "sum(n_k * S_c for k in existing + proposed if exposure_key(k)=i and counterparty_id(k)=b) <= ratio * D0",
       "parameters": {
         "ratio": "0.30"
       },
-      "rationale": "限制單筆操作規模，無需ERP未提供的淨值資料。"
+      "rationale": "同一部位、同一家銀行合計控管30%，降低集中承作及作業風險；既有與新增一起算，拆單或更換trade_id不增加額度。這是模擬公司內規，非法律比例。",
+      "aggregation": {
+        "group_by": [
+          "exposure_key",
+          "counterparty_id"
+        ],
+        "include_existing": true,
+        "include_proposed": true,
+        "limit_parameter": "max_single_contract_ratio",
+        "unit": "TWD"
+      }
     },
     {
       "rule_id": "INT_BANK_CONCENTRATION",
@@ -536,11 +592,11 @@
     {
       "rule_id": "INT_FEE_BUDGET",
       "classification": "INTERNAL_SIMULATION",
-      "formula": "sum(fee_twd) <= ratio * D0",
+      "formula": "f_k = RiskFeeSchedule(bank(k), product(k)); sum(f_k) <= ratio * D0",
       "parameters": {
         "ratio": "0.01"
       },
-      "rationale": "整本模擬組合成本防呆，每筆費用只計一次。"
+      "rationale": "先逐筆核對Risk發布的費率，再控管總費用；費用亦納入壓力損失，不能以自填0低估成本。每筆既有及新增合約只計一次。"
     },
     {
       "rule_id": "INT_PORTFOLIO_STRESS",
@@ -595,8 +651,8 @@
     "status": "SIMULATION_NOT_BACKTESTED",
     "constant_parameters_are_policy_choices": true,
     "dynamic_values_are_derived_from_existing_data": true,
-    "definition_hash": "f34ff76d5548b33126dd4bc2c0e379abfb5a0c0529865eedaaf33d5024c67755",
+    "definition_hash": "b9e3e6d5c3fdd8f24fe9512d3b3c1f1aa43f8af2b80b3c5369e28a177fd45d59",
     "max_review_attempts": 3
   },
-  "policy_hash": "db2db605ec9fa928b356d1e77ae6f50d4e51dea962c7ac50c2fda5bdc8d61e9d"
+  "policy_hash": "e3508c4469271d362a718e0fefa30fdc6be101f4521ace4cf9a158893e5c143f"
 }

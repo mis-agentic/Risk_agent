@@ -23,6 +23,16 @@ D_c = 該幣別各月淨曝險絕對值換算 TWD 後加總；D0 是所有幣別
 D0 與 D_c 是求解前已知資料，等價線性式為 D0 × R_c ≤ 0.50 × D0 × D_c − 0.20 × D_c²。
 80% 上限包括既有與新增合約；D0=0 走 NO_ACTION。完整變數及理由見 internal-policy-guide.md。
 
+## r1給Opt的兩項必要調整
+
+Risk只修改自己的repo；Opt模型需由負責組員更新：
+
+1. 30%上限按「同exposure_key＋同counterparty_id」合計既有與新增，不再逐筆套額度。公式為sum(n_k×S_c)≤max_single_contract_ratio×D0；同銀行拆多腿仍是同組。原先可行的拆單解可能被新版Risk退回，或在核准銀行不足時無解。
+2. 費用從policy_package.proposal_contract.fee_schedule讀取。依銀行與商品取得每張費用，開單變數的成本係數及輸出的fee_twd須使用相同數值。不要將500寫死或自行填0。
+
+目前Risk費率表仍為每張500 TWD，明列模擬設定來源與有效期，非銀行報價。每張拆單各收一次，既有合約也核對。
+交換格式仍為3.0、送審欄位不變；必須重新取得r1發布包。AI與offline用相同控管，AI不能放寬這兩項限制。
+
 ## 本地輸入與跨模式測試
 
 預設 RISK_ERP_SOURCE=input，Risk 釘選匯入資料並驗格式、範圍、時效、計算及前後一致性。

@@ -14,6 +14,15 @@ issued_at／valid_until、scope、公司設定、ERP查詢模板／欄位需求�
 內規公式參數由實際limits產生，不讓手改數字後上下游不同。SHA-256涵蓋包但排除自身policy_hash。
 目前單法人TW01、TWD、USD／EUR／JPY、六個曆月，僅deliverable_forward。
 
+r1政策（TW-DEMO-2026-12-v3-r1）保留交換格式3.0，但明確收緊交易口徑：
+
+- INT_CONTRACT_NOTIONAL：按exposure_key＋counterparty_id合計既有與新增本金，乘即期匯率後≤max_single_contract_ratio×D0。改trade_id／拆多腿不能重置額度。
+- proposal_contract.notional_aggregation：機器可讀的分組欄位、既有／新增範圍及參數名稱；max_single_contract_ratio保留舊名稱，語意已升版。
+- proposal_contract.fee_schedule：schedule_id、mode=RISK_FIXED_DEMO、currency=TWD、calculation=PER_CONTRACT、applies_to、effective_from／to、source及entries。
+- entries以counterparty_id＋product指定fee_twd。source明列INTERNAL_SIMULATION、reference、rationale、is_bank_quote=false。來源與費率都納入政策雜湊。
+
+Opt從發布包讀費率，無需新增一輪Risk輸入，也不需在送審腿加新欄位。舊包須重新發布，不可沿用舊識別或自行重算hash。
+
 ## 第二階段：Optimization → Risk
 
 | 區塊 | 必填內容 |
@@ -41,6 +50,10 @@ leg欄位：trade_id、exposure_key（TW01|2027-01|USD）、product、currency�
 notional、forward_rate_twd、fee_twd、counterparty_id。應收賣外幣、應付買外幣。
 新增合約使用凍結月份的完整遠期價，既有合約保留原成交價；不是遠期點數。
 禁止反向腿、跨月／跨幣別沖抵、選擇權／NDF與未知銀行。
+每一筆既有與新增合約的fee_twd須精確等於Risk費率表；錯報0、低報、高報、缺來源或過期都阻擋。
+費用核對失敗回FEE_VERIFICATION（含來源、實際值、應付值與差額），metrics=null，不輸出核准包。
+缺費率或費率表無效回FEE_SCHEDULE。只有Risk設定明確免手續費時才能填0。
+本版既有合約也採模擬費率；真實歷史費用憑證尚未串接，不接受以自陳來源取代Risk設定。
 
 ## Risk回覆與直接送測
 

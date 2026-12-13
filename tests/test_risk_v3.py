@@ -111,6 +111,148 @@ class RiskV3Tests(unittest.TestCase):
         self.assertEqual(result["metrics"]["worst_stress_loss_twd"], "630000.0000")
         self.assertEqual(len(result["metrics"]["scenarios"]), 8)
 
+    def split_request(self, bank_a_total="200000.0000"):
+        """組成逐筆均低於30%、銀行占比也合格，但美元同銀行合計超限的攻擊案例。"""
+        from decimal import Decimal
+        request = self.request()
+        first, second = request["proposal"]["legs"][:2]
+        first["notional"] = "100000.0000"
+        second["notional"] = format(Decimal("280000") - Decimal(bank_a_total), ".4f")
+        split = deepcopy(first)
+        split.update(trade_id="USD-SPLIT", notional=format(Decimal(bank_a_total) - Decimal("100000"), ".4f"))
+        request["proposal"]["legs"].append(split)
+        # 調整歐元分配，確保失敗原因確實是拆單總額，而非原有60%銀行集中度。
+        request["proposal"]["legs"][2]["notional"] = "50000.0000"
+        request["proposal"]["legs"][3]["notional"] = "90000.0000"
+        return request
+
+    def test_split_orders_same_bucket_bank_cannot_reset_limit(self):
+        """兩筆各320萬元，合計640萬元仍超過627萬元；其他限制應全部通過。"""
+        request = self.split_request()
+        result = self.agent.review_and_dispatch(request)
+        self.assertEqual(self.codes(result["review"]), {"INT_CONTRACT_NOTIONAL"})
+        self.assertIsNone(result["delivery"])
+        self.assertEqual(self.delivery.calls, 0)
+        check = next(c for c in result["review"]["checks"] if c["status"] == "FAIL")
+        self.assertEqual(check["actual"], "6400000.0000")
+        self.assertEqual(check["limit"], "6270000.0000")
+        self.assertEqual(check["field"], "TW01|2027-01|USD|BANK_TW_A_DEMO")
+
+    def test_existing_and_proposed_split_orders_share_one_limit(self):
+        """將其中一筆移到既有庫存，不能取得另一份30%額度。"""
+        request = self.split_request()
+        old = request["proposal"]["legs"].pop()
+        old["trade_id"] = "OLD-USD-SPLIT"
+        request["inventory"]["existing_hedges"] = [old]
+        result = self.agent.review(self.refresh(request))
+        self.assertEqual(self.codes(result), {"INT_CONTRACT_NOTIONAL"})
+
+    def test_group_limit_exact_boundary_and_smallest_currency_excess(self):
+        """同組總額恰好30%可過，多0.0001美元即退回，不能依顯示精度放寬。"""
+        self.assertEqual(self.agent.review(self.split_request("195937.5000"))["decision"], "APPROVE")
+        result = self.agent.review(self.split_request("195937.5001"))
+        self.assertEqual(self.codes(result), {"INT_CONTRACT_NOTIONAL"})
+
+    def test_valid_split_below_group_limit_is_still_allowed(self):
+        """允許合理拆單，但同組合計不變，新增一筆必須另計費500元。"""
+        request = self.request()
+        split = deepcopy(request["proposal"]["legs"][0])
+        split.update(trade_id="VALID-SPLIT", notional="70000.0000")
+        request["proposal"]["legs"][0]["notional"] = "70000.0000"
+        request["proposal"]["legs"].append(split)
+        result = self.agent.review(request)
+        self.assertEqual(result["decision"], "APPROVE")
+        self.assertEqual(result["metrics"]["fees_twd"], "3500.0000")
+        self.assertEqual(result["metrics"]["position_bank_notionals_twd"]["TW01|2027-01|USD|BANK_TW_A_DEMO"], "4480000.0000")
+
+    def test_fee_zero_underreport_and_overreport_are_rejected(self):
+        """不能用自填0或其他金額降低費用及損失；高報也不冒充已核對。"""
+        for fee in ("0.0000", "0.0001", "499.9999", "500.0001", "999.0000"):
+            with self.subTest(fee=fee):
+                request = self.request()
+                request["proposal"]["legs"][0]["fee_twd"] = fee
+                result = self.agent.review_and_dispatch(request)
+                self.assertIn("FEE_VERIFICATION", self.codes(result["review"]))
+                self.assertIsNone(result["review"]["metrics"])
+                self.assertIsNone(result["delivery"])
+        self.assertEqual(self.delivery.calls, 0)
+
+    def test_existing_fee_is_also_checked_against_risk_schedule(self):
+        """既有庫存的自填免費同樣阻擋，不能只核對新增腿。"""
+        request = self.request()
+        old = request["proposal"]["legs"].pop(0)
+        old.update(trade_id="OLD-FREE", fee_twd="0.0000")
+        request["inventory"]["existing_hedges"] = [old]
+        result = self.agent.review(self.refresh(request))
+        self.assertIn("FEE_VERIFICATION", self.codes(result))
+
+    def test_fee_checks_include_risk_source_and_expected_value(self):
+        """費用審查回傳來源、實際值、應付值及差額，供Opt與人工修正。"""
+        request = self.request()
+        request["proposal"]["legs"][0]["fee_twd"] = "0.0000"
+        result = self.agent.review(request)
+        item = next(c for c in result["checks"] if c["rule_id"] == "FEE_VERIFICATION" and c["status"] == "FAIL")
+        self.assertEqual(item["limit"], "500.0000")
+        self.assertEqual(item["difference"], "-500.0000")
+        self.assertEqual(item["sources"][0]["kind"], "INTERNAL_SIMULATION")
+        self.assertFalse(item["sources"][0]["is_bank_quote"])
+
+    def test_fee_is_policy_driven_including_explicit_zero_fee(self):
+        """費率可由Risk改版；不把500寫死，也不禁止Risk明確核准的模擬免手續費。"""
+        for fee in ("0.0000", "750.0000", "50000.0000"):
+            with self.subTest(fee=fee):
+                policy = read_json(ROOT / "config/v3_internal_policy.json")
+                policy["version"] += "-fee-" + fee.replace(".", "_")
+                policy["fee_schedule"]["schedule_id"] += "-" + fee.replace(".", "_")
+                for entry in policy["fee_schedule"]["entries"]:
+                    entry["fee_twd"] = fee
+                publisher = self.publisher_with(policy=policy)
+                package = publisher.publish_rules()
+                agent = V3RiskAgent(self.store, publisher, FixtureERPVerifier(), self.delivery, lambda: self.at)
+                result = agent.review(make_request(package, case_id="FEE-" + uuid4().hex))
+                self.assertNotIn("FEE_VERIFICATION", self.codes(result))
+                self.assertEqual(result["metrics"]["fees_twd"], {"0.0000": "0.0000", "750.0000": "4500.0000", "50000.0000": "300000.0000"}[fee])
+                self.assertEqual(result["decision"], "REJECT" if fee == "50000.0000" else "APPROVE")
+                if fee == "50000.0000":
+                    self.assertIn("INT_FEE_BUDGET", self.codes(result))
+
+    def test_invalid_fee_schedules_and_old_notional_policy_cannot_publish(self):
+        """缺費率、重複項目、過期或退回逐筆口徑時，不產生READY規範。"""
+        for mutation in (
+            lambda p: p.pop("fee_schedule"),
+            lambda p: p["fee_schedule"].update(entries=[]),
+            lambda p: p["fee_schedule"]["entries"].append(deepcopy(p["fee_schedule"]["entries"][0])),
+            lambda p: p["fee_schedule"].update(effective_to="2026-12-11T00:00:00Z"),
+            lambda p: p["rules"][3].pop("aggregation"),
+        ):
+            policy = read_json(ROOT / "config/v3_internal_policy.json")
+            policy["version"] += "-invalid-" + uuid4().hex[:8]
+            mutation(policy)
+            with self.assertRaises(ValueError):
+                self.publisher_with(policy=policy).publish_rules()
+
+    def test_fee_schedule_expiry_caps_package_lifetime(self):
+        """規範包不能比費率表更長壽，送審時也會再次確認費率有效。"""
+        policy = read_json(ROOT / "config/v3_internal_policy.json")
+        policy["version"] += "-short-fee"
+        expiry = self.at + timedelta(seconds=30)
+        policy["fee_schedule"]["effective_to"] = expiry.isoformat()
+        package = self.publisher_with(policy=policy).publish_rules()
+        self.assertEqual(parse_time(package["valid_until"]), expiry)
+
+    def test_bank_specific_fees_are_used_by_demo_and_verifier(self):
+        """兩銀行費率不同時依銀行計費，不接受全腿都填同一個常數。"""
+        policy = read_json(ROOT / "config/v3_internal_policy.json")
+        policy["version"] += "-bank-fees"
+        policy["fee_schedule"]["entries"][0]["fee_twd"] = "750.0000"
+        publisher = self.publisher_with(policy=policy)
+        package = publisher.publish_rules()
+        request = make_request(package, case_id="BANK-FEE-" + uuid4().hex)
+        agent = V3RiskAgent(self.store, publisher, FixtureERPVerifier(), self.delivery, lambda: self.at)
+        result = agent.review(request)
+        self.assertEqual(result["decision"], "APPROVE")
+        self.assertEqual(result["metrics"]["fees_twd"], "3750.0000")
+
     def test_80_percent_is_allowed_but_any_excess_rejected(self):
         """在其他限制均滿足的組合中，精確驗證80%而非浮點容差。"""
         self.assertEqual(self.agent.review(self.request("0.80"))["decision"], "APPROVE")

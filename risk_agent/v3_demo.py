@@ -10,6 +10,7 @@ from .v3_utils import context_hash, risk_path
 from .agent_store import AgentStore
 from .ai_settings import AISettings
 from .offline_runtime import OfflineWorkflow
+from .trade_controls import expected_fee
 
 
 def make_request(package, ratio="0.70", version=1, case_id="ASTER-V3-DEMO", now=None):
@@ -35,7 +36,9 @@ def make_request(package, ratio="0.70", version=1, case_id="ASTER-V3-DEMO", now=
                          "product": "deliverable_forward", "currency": row["currency"], "period": row["period"],
                          "direction": "BUY_FOREIGN" if net < 0 else "SELL_FOREIGN",
                          "notional": format(abs(net) * Decimal(ratio) / 2, ".4f"),
-                         "forward_rate_twd": rate, "fee_twd": "500.0000", "counterparty_id": bank})
+                         "forward_rate_twd": rate,
+                         "fee_twd": format(expected_fee(package["proposal_contract"]["fee_schedule"], bank, "deliverable_forward"), ".4f"),
+                         "counterparty_id": bank})
     request = {"contract_version": "3.0", "case_id": case_id, "policy_bundle_id": package["policy_bundle_id"],
                "policy_hash": package["policy_hash"], "company_profile_hash": package["company_profile_hash"],
                "erp_context": fixture, "market": market, "inventory": inventory,

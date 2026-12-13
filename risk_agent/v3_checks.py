@@ -8,6 +8,7 @@ from .tw_checks import (amount, check_legs, context_checks, governance_checks, m
                         positions_from_erp, quote_map)
 from .v3_utils import context_hash
 from .regulatory_checks import evaluate_assertions
+from .trade_controls import expected_fee, validate_fee_schedule, validate_notional_rule
 
 ZERO = Decimal("0")
 
@@ -31,6 +32,37 @@ def failed(checks):
     return any(item["status"] == "FAIL" for item in checks)
 
 
+def fee_checks(request, package, evaluated_at):
+    """逐筆對照Risk發布的費率；低報、高報及既有庫存錯報都不參與後續風險計算。"""
+    schedule = package["proposal_contract"].get("fee_schedule")
+    try:
+        validate_fee_schedule(schedule, package["proposal_contract"]["allowed_counterparties"],
+                              parse_time(evaluated_at))
+    except ValueError as exc:
+        return [check("FEE_SCHEDULE", False, str(exc), package,
+                      category="MISSING_DATA", action="MANUAL_REVIEW")]
+    checks = []
+    for label, legs in (("inventory.existing_hedges", request["inventory"]["existing_hedges"]),
+                        ("proposal.legs", request["proposal"]["legs"])):
+        for leg in legs:
+            try:
+                expected = expected_fee(schedule, leg["counterparty_id"], leg["product"])
+            except ValueError as exc:
+                checks.append(check("FEE_SCHEDULE", False, str(exc), package,
+                                    field=leg["trade_id"], category="MISSING_DATA", action="MANUAL_REVIEW"))
+                continue
+            actual = money(leg["fee_twd"])
+            item = check("FEE_VERIFICATION", actual == expected,
+                         "合約費用須等於Risk發布的每筆模擬費率", package,
+                         field=f"{label}[{leg['trade_id']}].fee_twd", actual=amount(actual),
+                         limit=amount(expected), difference=amount(actual - expected),
+                         category="FEE_MISMATCH", action="REBUILD_CONTEXT" if label.startswith("inventory") else "REOPTIMIZE")
+            item["sources"] = [{"schedule_id": schedule["schedule_id"], **schedule["source"]}]
+            item["rationale"] = schedule["source"]["rationale"]
+            checks.append(item)
+    return checks
+
+
 def bridge_context(request, package):
     """重用v2已驗證的月份／方向工具，但資料來源與門檻均來自本次v3包。"""
     return {"mode": "DEMO", "entity": package["company_profile"],
@@ -52,6 +84,12 @@ def validate_context(request, package, evaluated_at):
     """檢查完整報表、資料時效、全部月份報價、庫存及治理；錯誤時不計風險數字。"""
     context, old_policy = bridge_context(request, package), bridge_policy(package)
     checks = []
+    try:
+        validate_notional_rule(package["internal_rules"])
+    except ValueError as exc:
+        checks.append(check("NOTIONAL_POLICY", False, str(exc), package,
+                            category="POLICY_INVALID", action="MANUAL_REVIEW"))
+    checks.extend(fee_checks(request, package, evaluated_at))
     for item in context_checks(context, old_policy, evaluated_at):
         if item["code"] == "INVENTORY_TIME":
             continue
@@ -141,7 +179,7 @@ def numeric_checks(positions, quotes, legs, package):
 def _numeric_checks(positions, quotes, legs, package):
     """執行純計算，回傳完整逐條檢查及可追溯metrics；不修改案件或寫檔。"""
     limits = {k: money(v) for k, v in package["limits"].items() if k != "spot_shocks"}
-    currency_base, residual, hedge, bank = (defaultdict(lambda: ZERO) for _ in range(4))
+    currency_base, residual, hedge, bank, position_bank = (defaultdict(lambda: ZERO) for _ in range(5))
     for row in positions:
         currency_base[row["currency"]] += abs(money(row["net_exposure"])) * money(quotes[row["currency"]]["spot_twd"])
     baseline = sum(currency_base.values(), ZERO)
@@ -157,8 +195,11 @@ def _numeric_checks(positions, quotes, legs, package):
         value = money(leg["notional"]) * money(quotes[leg["currency"]]["spot_twd"])
         hedge[leg["exposure_key"]] += money(leg["notional"])
         bank[leg["counterparty_id"]] += value
+        # 以部位與銀行分組，既有及新增一起算，換trade_id／拆腿都不重置額度。
+        position_bank[(leg["exposure_key"], leg["counterparty_id"])] += value
+    for (exposure_key, counterparty), value in sorted(position_bank.items()):
         bound("INT_CONTRACT_NOTIONAL", value, limits["max_single_contract_ratio"] * baseline,
-              leg["trade_id"], "單筆本金TWD等值上限")
+              f"{exposure_key}|{counterparty}", "同部位同銀行既有加新增本金TWD等值上限，禁止拆單重置")
     for row in positions:
         exposure = abs(money(row["net_exposure"]))
         hedged = hedge[row["exposure_key"]]
@@ -208,6 +249,8 @@ def _numeric_checks(positions, quotes, legs, package):
     bound("INT_DERIVATIVE_LOSSES", worst_book, limits["max_derivative_loss_ratio"] * baseline, "derivative_book", "商品整本損失")
     checks.append(check("NO_ACTION", bool(baseline) or not legs, "零曝險不得持有／新增合約", package))
     metrics = {"baseline_exposure_twd": amount(baseline), "total_residual_twd": amount(total_residual),
+               "position_bank_notionals_twd": {f"{key}|{bank_id}": amount(value)
+                                                for (key, bank_id), value in sorted(position_bank.items())},
                "dynamic_currency_limits": dynamic, "hedged_twd": amount(total_hedged),
                "bank_notionals_twd": {k: amount(v) for k, v in bank.items()}, "fees_twd": amount(fees),
                "worst_stress_loss_twd": amount(worst), "worst_contract_loss_twd": amount(worst_contract),

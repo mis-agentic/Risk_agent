@@ -51,6 +51,19 @@ def generate_schemas():
         "forward_rate_twd": PRICE, "fee_twd": {"type": "string", "pattern": r"^[0-9]{1,16}\.[0-9]{4}$"},
         "counterparty_id": ID,
     })
+    fee_schedule = obj({
+        "schedule_id": ID, "mode": {"const": "RISK_FIXED_DEMO"}, "currency": {"const": "TWD"},
+        "calculation": {"const": "PER_CONTRACT"}, "applies_to": {"const": ["EXISTING", "NEW"]},
+        "effective_from": TIME, "effective_to": TIME,
+        "source": obj({"kind": {"const": "INTERNAL_SIMULATION"}, "reference": TEXT,
+                       "is_bank_quote": {"const": False}, "rationale": TEXT}),
+        "entries": {"type": "array", "minItems": 2, "items": obj({
+            "counterparty_id": ID, "product": {"const": "deliverable_forward"},
+            "fee_twd": {"type": "string", "pattern": r"^[0-9]{1,16}\.[0-9]{4}$"}})},
+    })
+    notional_aggregation = {"const": {"group_by": ["exposure_key", "counterparty_id"],
+                            "include_existing": True, "include_proposed": True,
+                            "limit_parameter": "max_single_contract_ratio", "unit": "TWD"}}
     actor = obj({"actor_id": ID, "department": TEXT})
     evidence = obj({
         **{k: {"type": ["string", "null"], "minLength": 1} for k in (
@@ -125,7 +138,10 @@ def generate_schemas():
         "internal_rules": {"type": "array", "minItems": 1, "items": {"type": "object"}},
         "limits": {"type": "object"}, "calibration": {"type": "object"},
         "market_requirements": {"type": "object"}, "inventory_requirements": {"type": "object"},
-        "proposal_contract": {"type": "object"}, "delivery_contract": {"type": "object"},
+        "proposal_contract": obj({"allowed_counterparties": {"type": "array", "minItems": 2, "items": ID},
+                                   "notional_aggregation": notional_aggregation,
+                                   "fee_schedule": fee_schedule}, extra=True),
+        "delivery_contract": {"type": "object"},
         "legal_coverage": {"type": "object"}, "source_import_policy": {"type": "object"},
         "freshness": {"type": "object"}, "hash_contract": {"type": "object"},
     }))
@@ -186,10 +202,11 @@ def generate_config():
     profile = {**draft["scope"], "name": "Aster Electronics 模擬臺灣公司", "governance_evidence": evidence}
     save("config/v3_company_profile.json", profile)
     save("config/v3_internal_policy.json", {
-        "version": "TW-DEMO-2026-12-v3", "status": "APPROVED_DEMO",
+        "version": "TW-DEMO-2026-12-v3-r1", "status": "APPROVED_DEMO",
         "effective_from": "2026-12-01T00:00:00+08:00", "effective_to": "2027-12-01T00:00:00+08:00",
         "package_ttl_seconds": 86400, "max_review_attempts": 3,
         "rules": draft["internal_rules"], "calibration": draft["calibration"],
+        "fee_schedule": draft["proposal_contract"]["fee_schedule"],
         "freshness": draft["freshness"], "approved_counterparties": draft["proposal_contract"]["allowed_counterparties"],
         "limits": {"max_hedge_ratio": "0.80", "base_currency_residual": "0.50", "concentration_penalty": "0.20",
                    "max_total_residual_ratio": "0.40", "max_single_contract_ratio": "0.30",

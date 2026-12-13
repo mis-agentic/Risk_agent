@@ -298,6 +298,32 @@ class AIWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["delivery"]["status"], "PASSED")
         self.assertFalse(result["review"]["erp_verification"]["request_scope_verified"])
 
+    async def test_ai_cannot_approve_zero_fee_or_same_bank_split(self):
+        """AI即使回COMPLETED，費用假報及拆單超限仍由共同硬檢退回且不得送測。"""
+        from copy import deepcopy
+        settings = AISettings(model="SDK_TEST_MODEL", database_url="sqlite:///:memory:")
+        package = OfflineWorkflow(settings, self.store, clock=lambda: self.at).run("publish")["policy_package"]
+        for attack, code in (("fee", "FEE_VERIFICATION"), ("split", "INT_CONTRACT_NOTIONAL")):
+            with self.subTest(attack=attack):
+                request = make_request(package, case_id="AI-ATTACK-" + uuid4().hex)
+                if attack == "fee":
+                    request["proposal"]["legs"][0]["fee_twd"] = "0.0000"
+                else:
+                    first, second = request["proposal"]["legs"][:2]
+                    first["notional"], second["notional"] = "100000.0000", "80000.0000"
+                    split = deepcopy(first)
+                    split["trade_id"] = "AI-SPLIT"
+                    request["proposal"]["legs"].append(split)
+                    request["proposal"]["legs"][2]["notional"] = "50000.0000"
+                    request["proposal"]["legs"][3]["notional"] = "90000.0000"
+                steps = [("get_context", {}), ("read_case_history", {}), ("refresh_policy_evidence", {}),
+                         ("inspect_erp_report", {}), ("run_hard_checks", {})]
+                result = await AIWorkflow(settings, self.store, ScriptedModel(steps), lambda: self.at).run("review", request)
+                self.assertEqual(result["status"], "REJECT", result)
+                self.assertIn(code, {c["rule_id"] for c in result["review"]["checks"] if c["status"] == "FAIL"})
+                self.assertIsNone(result["delivery"])
+                self.assertFalse((ROOT / "artifacts/outbox" / request["case_id"]).exists())
+
 
 
 class MCPProtocolTests(unittest.IsolatedAsyncioTestCase):

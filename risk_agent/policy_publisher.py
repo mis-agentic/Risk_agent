@@ -7,6 +7,7 @@ from .contracts import ROOT, digest, parse_time, read_json, validate
 from .tw_checks import money
 from .v3_sources import verify_snapshot
 from .v3_utils import package_hash, risk_path, stamp, utc_now
+from .trade_controls import validate_fee_schedule, validate_notional_rule
 
 DEFAULT_POLICY = "config/v3_internal_policy.json"
 DEFAULT_PROFILE = "config/v3_company_profile.json"
@@ -58,6 +59,8 @@ class PolicyPublisher:
                     "INT_PORTFOLIO_STRESS", "INT_DERIVATIVE_LOSSES"}
         if {r["rule_id"] for r in policy["rules"]} != expected or not all(r.get("rationale") for r in policy["rules"]):
             raise ValueError("內規缺少已實作規則或理由")
+        validate_notional_rule(policy["rules"])
+        validate_fee_schedule(policy.get("fee_schedule"), policy["approved_counterparties"])
         self.validate_external(external, profile)
         template = read_json(ROOT / "config/v3_contract_template.json")
         definition = {"policy": policy, "profile": profile, "external": external, "template": template}
@@ -92,6 +95,8 @@ class PolicyPublisher:
         now = at or self.clock()
         if not parse_time(package["issued_at"]) <= now <= parse_time(package["valid_until"]):
             raise ValueError("規範包不在有效期間")
+        validate_fee_schedule(package["proposal_contract"].get("fee_schedule"),
+                              package["proposal_contract"]["allowed_counterparties"], now)
         return hashed
 
     def publish_rules(self):
@@ -101,6 +106,7 @@ class PolicyPublisher:
         now = self.clock()
         if not parse_time(policy["effective_from"]) <= now < parse_time(policy["effective_to"]):
             raise ValueError("政策不在生效期間")
+        validate_fee_schedule(policy["fee_schedule"], policy["approved_counterparties"], now)
         template = definition["template"]
         keys = ("erp_request_template", "erp_contract", "required_erp_fields", "variable_bindings",
                 "derived_variables", "evaluation_contract", "market_requirements", "inventory_requirements",
@@ -108,6 +114,10 @@ class PolicyPublisher:
         package = {key: deepcopy(template[key]) for key in keys}
         package["erp_request_template"]["entity_ids"] = [profile["entity_id"]]
         package["proposal_contract"]["allowed_counterparties"] = policy["approved_counterparties"]
+        # 費率來自Risk設定，隨政策雜湊一起綁定；Opt不需新增輸入，只須據此填fee_twd。
+        package["proposal_contract"]["fee_schedule"] = deepcopy(policy["fee_schedule"])
+        package["proposal_contract"]["notional_aggregation"] = deepcopy(
+            next(r["aggregation"] for r in policy["rules"] if r["rule_id"] == "INT_CONTRACT_NOTIONAL"))
         # 對外公式參數與實際重算使用同一份limits，避免人工改額度後上下游讀到不同數字。
         bindings = {
             "INT_HEDGE_CAP": {"alpha": "max_hedge_ratio"},
@@ -130,7 +140,8 @@ class PolicyPublisher:
         package.update(contract_version="3.0", status="READY", policy_bundle_id="policy-" + uuid4().hex,
                        policy_version=policy["version"], company_profile_hash=digest(profile),
                        issued_at=stamp(now), valid_until=stamp(min(now + timedelta(seconds=policy["package_ttl_seconds"]),
-                                                                 parse_time(policy["effective_to"]))),
+                                                                 parse_time(policy["effective_to"]),
+                                                                 parse_time(policy["fee_schedule"]["effective_to"]))),
                        scope={k: v for k, v in profile.items() if k not in {"name", "governance_evidence"}},
                        company_profile=profile, external_rules=external["rules"], internal_rules=internal_rules,
                        limits=policy["limits"], freshness=policy["freshness"],

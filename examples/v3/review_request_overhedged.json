@@ -1,8 +1,8 @@
 {
   "contract_version": "3.0",
   "case_id": "ASTER-V3-DEMO",
-  "policy_bundle_id": "policy-6d5e6d6b12454dc185e501fe52a9fed2",
-  "policy_hash": "db2db605ec9fa928b356d1e77ae6f50d4e51dea962c7ac50c2fda5bdc8d61e9d",
+  "policy_bundle_id": "policy-44c4d84c41f74cb19c154cae28fe28fb",
+  "policy_hash": "e3508c4469271d362a718e0fefa30fdc6be101f4521ace4cf9a158893e5c143f",
   "company_profile_hash": "53dfb7fbc018c4649894e5cf52b4d3f31ab21c04b5e23dc8065f4de5d24060e4",
   "erp_context": {
     "request": {
@@ -240,5 +240,5 @@
   "calculated_metrics": {
     "note": "demo suggestion, not trusted by Risk"
   },
-  "context_hash": "f1d14824962a36a40bcf620a7027a74f12df4369b8e0b5154083437ce33a5b68"
+  "context_hash": "0fdd6a885dde8f1a4b183c4364b552759fa36d569979e7085a5a1351c104506a"
 }

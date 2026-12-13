@@ -60,6 +60,10 @@ Copy-Item .env.example .env
 這會共用 offline 兩階段：90% 方案退回，70% 修正方案通過，再真正執行 mas 契約與 Risk 交接測試。
 資料、匯率與方案皆為合成範例；沒有呼叫 Optimization 求解器或銀行。
 
+目前r1政策修正兩項控管：30%上限按「同部位、同銀行」合計既有與新增，拆單不增加額度；
+fee_twd逐筆對照Risk隨規範包發布的模擬費率表，不能自填0。Opt所需公式與費率欄位見[交接說明](docs/handoff.md)。
+原包需重新發布；AI與offline使用相同硬檢。這是公司模擬政策，500 TWD費用不是銀行報價。
+
 ## 自己跑兩階段
 
 在 Risk_agent 目錄執行，每輪換一個新的輸出資料夾：
@@ -113,6 +117,7 @@ OpenAI 主線使用 [Agents SDK 的 function tools](https://openai.github.io/ope
 | risk_agent/policy_publisher.py、ai_publisher.py | 預整理／AI 外規編譯與規範發布 |
 | risk_agent/regulatory_checks.py、v3_checks.py、v3_agent.py | 法規斷言、數學硬檢、版本與輸出閘門 |
 | risk_agent/erp_client.py | 預設本地快照驗證，選用 REST 轉接 |
+| risk_agent/trade_controls.py | 防拆單分組口徑、Risk費率來源與每筆計費規則 |
 | risk_agent/test_delivery.py、handoff_reader.py | Risk 直接送測及接收端獨立重算 |
 | risk_agent/mcp_server.py | 保留的 MCP 服務入口 |
 | config/agent_company_profile.json | 兩模式共用公司事實、治理證據及研究範圍 |

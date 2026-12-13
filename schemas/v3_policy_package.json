@@ -90,7 +90,133 @@
       "type": "object"
     },
     "proposal_contract": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "allowed_counterparties": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+          }
+        },
+        "notional_aggregation": {
+          "const": {
+            "group_by": [
+              "exposure_key",
+              "counterparty_id"
+            ],
+            "include_existing": true,
+            "include_proposed": true,
+            "limit_parameter": "max_single_contract_ratio",
+            "unit": "TWD"
+          }
+        },
+        "fee_schedule": {
+          "type": "object",
+          "properties": {
+            "schedule_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+            },
+            "mode": {
+              "const": "RISK_FIXED_DEMO"
+            },
+            "currency": {
+              "const": "TWD"
+            },
+            "calculation": {
+              "const": "PER_CONTRACT"
+            },
+            "applies_to": {
+              "const": [
+                "EXISTING",
+                "NEW"
+              ]
+            },
+            "effective_from": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "effective_to": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "source": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "INTERNAL_SIMULATION"
+                },
+                "reference": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "is_bank_quote": {
+                  "const": false
+                },
+                "rationale": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "kind",
+                "reference",
+                "is_bank_quote",
+                "rationale"
+              ],
+              "additionalProperties": false
+            },
+            "entries": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "counterparty_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$"
+                  },
+                  "product": {
+                    "const": "deliverable_forward"
+                  },
+                  "fee_twd": {
+                    "type": "string",
+                    "pattern": "^[0-9]{1,16}\\.[0-9]{4}$"
+                  }
+                },
+                "required": [
+                  "counterparty_id",
+                  "product",
+                  "fee_twd"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "schedule_id",
+            "mode",
+            "currency",
+            "calculation",
+            "applies_to",
+            "effective_from",
+            "effective_to",
+            "source",
+            "entries"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "allowed_counterparties",
+        "notional_aggregation",
+        "fee_schedule"
+      ],
+      "additionalProperties": true
     },
     "delivery_contract": {
       "type": "object"
